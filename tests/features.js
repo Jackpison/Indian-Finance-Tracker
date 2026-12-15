@@ -137,7 +137,7 @@ const att={format:'ift-backup-1',enc:false,data:{tx:[
  {id:'g1',d:'2026-08-05',desc:'SHOP A',amt:-500,acct:'ga',m:'m1',cat:'Shopping'},{id:'g2',d:'2026-10-05',desc:'SHOP B',amt:-700,acct:'ga',m:'m1',cat:'Shopping'},
  {id:'g3',d:'2026-11-05',desc:'SHOP C',amt:-300,acct:'ga',m:'m1',cat:'Shopping'},{id:'g4',d:'2026-11-06',desc:'PAY',amt:9000,acct:'ga',m:'m1',cat:'Income'},
  {id:'g5',d:'2026-11-07',desc:'SHOP D',amt:-400,acct:'gb',m:'m2',cat:'Shopping'},{id:'g6',d:'2026-11-08',desc:'PAY2',amt:5000,acct:'gb',m:'m2',cat:'Income'}],
- hold:[{id:'h1',name:'TEST FD ••1234',type:'FD / RD',m:'m1',invested:100000,value:100000,maturity:'2026-12-10'}],uploads:[],vault:[],
+ hold:[{id:'h1',name:'TEST FD ••1234',type:'FD / RD',m:'m1',invested:100000,value:100000,maturity:new Date(Date.now()+10*864e5).toISOString().slice(0,10)}],uploads:[],vault:[],
  members:[{id:'m1',name:'Asha',color:'#3B5BFF'},{id:'m2',name:'Ravi',color:'#E0457B'}],
  accts:[{id:'ga',name:'TEST Savings ••1111',type:'bank',member:'m1',no:'1111',bank:'TEST',bal:1000,balAsOf:'2026-11-08'},{id:'gb',name:'TEST Savings ••2222',type:'bank',member:'m2',no:'2222',bank:'TEST',bal:500,balAsOf:'2026-11-08'}],rules:{},cur:'INR',order:''}};
 await restoreBk(att);
