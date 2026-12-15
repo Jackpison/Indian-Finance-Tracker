@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.9.9] - 2026-12-15
+### Changed
+- Phones: a card's title keeps its own line, and its legend or Flow/Stacked/Share switch drops below it, instead of squeezing the title into two broken lines (Money in and out, Spending flow and similar cards).
+
 ## [0.9.8] - 2026-11-27
 ### Changed
 - Overview: the Income and Spending cards beside Net worth now fill its height, with larger amounts and the progress bar at the bottom, instead of leaving a blank gap.

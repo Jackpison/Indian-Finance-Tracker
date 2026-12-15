@@ -721,3 +721,11 @@ svg[aria-label=Breakdown]:hover{transform:scale(1.025)}
   .nwhero~.stat .ss{flex:1;flex-wrap:wrap;align-content:space-between;align-items:center;gap:8px 6px}
   .nwhero~.stat .hatch{flex:0 0 100%;margin-top:0}
 }
+
+/* ---- phones: a card's title keeps its own line, its legend or switch drops below ---- */
+@media(max-width:560px){
+  .ch{flex-wrap:wrap;gap:8px 12px}
+  .ch>div:first-child{flex:1 1 60%;min-width:0}
+  .ch>.legend,.ch>.pills,.ch>.seg{flex:0 0 auto}
+}
+@media(max-width:560px){.card>h3{flex-wrap:wrap}.card>h3>span:last-child:not(:first-child){max-width:100%}}
