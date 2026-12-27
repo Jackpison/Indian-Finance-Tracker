@@ -20,9 +20,10 @@ on facts instead of guesses. Newest findings first in each section. No real pers
 ```
 index.html           shell (CSP meta, manifest, skip link, passcode gate and lock overlays)
 js/app.js            the whole app, one IIFE
+js/engine.js         the rules about money, no DOM (UMD, window.PFCore), tested by tests/engine.js
 js/statement.js      PDF statement parser (UMD, window.PFStmt): banks, NPS
 js/theme.js          sets the theme before first paint
-css/app.css          all styles; later blocks override earlier ones
+css/app.css          one design system: tokens, shell, controls, cards, page parts, phones (no later overrides)
 sw.js                offline shell (network first)
 vendor/              pdf.js, SheetJS, fonts
 deploy/hosting/      .htaccess, nginx, Caddy, Docker, Netlify, Vercel
@@ -37,7 +38,7 @@ handoff/             local only (gitignored): Tracker-Handoff-vN.md for starting
 
 ## Architecture
 
-- State `S`: `tx, hold, uploads, vault, members, accts, rules, cur, order`. Stored in IndexedDB (`portfolio-db`,
+- State `S`: `tx, hold, uploads, vault, members, accts, rules, cur, rates, hist, pf, order`. Stored in IndexedDB (`portfolio-db`,
   store `kv`), always encrypted with the passcode (AES-256-GCM, PBKDF2-SHA256 600k). The passcode is mandatory
   (10+ characters); the first-run `#gate` creates it. Data is per browser profile and per site address.
 - **Storage safety** (data loss was a real incident): records carry `ts` and `n`; never overwrite a record newer than
@@ -47,7 +48,27 @@ handoff/             local only (gitignored): Tracker-Handoff-vN.md for starting
 - `repairData()` runs on every load: canonical bank names, merges duplicate accounts and holdings (same bank + last 4 +
   owner + type), drops old statement-derived FDs superseded by a newer statement.
 - UI pattern: actions in object `A` (`data-act`), change handlers in `C` (`data-change`), `render()` rebuilds `#main`.
-- Amounts are stored to the paisa. Transactions and Portfolio show `.00`; Overview keeps whole rupees.
+- Amounts are stored to the paisa. Transactions and account rows show `.00`; Overview keeps whole rupees.
+- `memo(fn)` caches per data revision (`S._rv`); anything that changes data must go through `save()`.
+- `mark(label)` keeps one whole snapshot in memory before a large change, `undo()` puts it back. Lost on reload by design.
+
+## Money rules (js/engine.js)
+
+- **Income needs evidence.** A credit is Income only for salary, interest, dividends and the like, or a payer that comes
+  back every month. Everything else is `Money received` (`RECV`): in neither income nor spending until the user sorts it.
+  Old data is moved once (`migrate2`), and the app says so.
+- **Every payment lands in exactly one flow** (`flows`): income, spent (refunds reduce it), invested, received, moved.
+- **Comparisons** use the same days of the earlier period. `behind()` finds accounts whose statements stopped long before
+  the newest payment; a period that runs past them is not compared, so one payment typed today cannot fake a drop.
+- **Proof:** `checkRunning` follows the balance column (either direction, either sign). A proven file is stored on the account
+  as `a.st = [{f,t,o,c,v,src}]`; `breaks` and `coverage` read these to find missing statements.
+- **Duplicates:** `planImport` matches day, amount and balance first, then the text. "Similar" rows are left out but shown.
+- **Which account:** number in the file, same file before, then `guessAccount`. One matching balance is not enough: the file
+  must add up and start after that balance. Otherwise the user is asked. A wrong guess is worse than a question.
+- **Currencies:** `t.amt` is always in its account's currency (`a.cur`, none = home). `HTX()` and `HH()` give home-currency
+  views and are what every total must use. `S.rates[cur] = [{d,r}]`; a missing rate counts as 0 and is flagged at the top of
+  the data check. Rates are typed by the user: live rates would need a third-party request.
+- **Sprees:** days of at least 2.5 times the usual day, fixed costs left out, neighbours joined.
 
 ## Statement import
 
@@ -88,8 +109,10 @@ handoff/             local only (gitignored): Tracker-Handoff-vN.md for starting
   context isolation, no remote content. Its only outside call is `sync.php` on the address typed in Settings, made by the main
   process (the page keeps `connect-src 'self'`). Updates are new installers; there is no self-update. Not code signed.
   Checked under Xvfb: loads, creates a passcode, data survives a restart. Builds for Windows and Mac run only in CI.
+- **Shared files:** the manifest offers `share_target` (Android) and `file_handlers` (desktop). `sw.js` parks a shared file in the
+  `pf-shared` cache; the app reads and deletes it on load, before unlocking, and holds it in memory until the passcode is in.
 - **Install app:** the manifest has 192, 512 and maskable icons (Chrome needs them); `beforeinstallprompt` is kept and offered
-  from Settings and the side menu footer.
+  from Settings, General.
 
 ## Findings
 

@@ -1,6 +1,6 @@
 /* End-to-end checks. Run: npm test */
 const fs=require('fs'),os=require('os'),path=require('path');
-const {launch,URL,ROOT,ok,done,csv,gate,PASS}=require('./lib');
+const {launch,URL,ROOT,ok,done,csv,gate,PASS,pickAcct}=require('./lib');
 (async()=>{
 const h=await launch(),p=h.page;
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'pf-'));
@@ -60,9 +60,8 @@ const catOf=async needle=>p.evaluate(n=>{const r=[...document.querySelectorAll('
 const fa=path.join(tmp,'acc-a.csv'),fb=path.join(tmp,'acc-b.csv');
 fs.writeFileSync(fa,csv([['10/02/2025','"WIDGETCO ZZQ REF"','7777.00','','1000.00']]));
 fs.writeFileSync(fb,csv([['11/02/2025','"INWARD ZZQ CREDIT"','','7777.00','8777.00']]));
-await p.setInputFiles('#file',fa);await p.waitForSelector('.sheet');await p.click('[data-act=impgo]');await p.waitForTimeout(600);
-await p.setInputFiles('#file',fb);await p.waitForSelector('.sheet');
-const sel=await p.$('#iacct');if(sel){await sel.selectOption('new');await p.waitForTimeout(400)}
+await p.setInputFiles('#file',fa);await p.waitForSelector('.sheet');await pickAcct(p);await p.click('[data-act=impgo]');await p.waitForTimeout(600);
+await p.setInputFiles('#file',fb);await p.waitForSelector('.sheet');await pickAcct(p);
 await p.click('[data-act=impgo]');await p.waitForTimeout(600);
 ok(/matched 1 transfer/.test(await p.textContent('#toast')),'equal opposite amounts in two accounts are matched ('+(await p.textContent('#toast'))+')');
 await p.click('#tabs [data-v=tx]');await p.click('.bar .pill:has-text("All time")');await p.fill('#q','ZZQ');await p.waitForTimeout(500);
@@ -76,7 +75,7 @@ ok(!(await p.$('#bkbn')),'reminder goes away after downloading a backup');
 console.log('XSS hardening');
 const evil='<img src=x onerror="window.__xss=1">';
 const f=path.join(tmp,'evil.csv');fs.writeFileSync(f,csv([['01/02/2025',`"${evil} <script>window.__xss=1</script>"`,'100.00','','900.00']]));
-await p.setInputFiles('#file',f);await p.waitForSelector('.sheet');await p.click('[data-act=impgo]');await p.waitForTimeout(800);
+await p.setInputFiles('#file',f);await p.waitForSelector('.sheet');await pickAcct(p);await p.click('[data-act=impgo]');await p.waitForTimeout(800);
 await p.click('#tabs [data-v=tx]');await p.waitForTimeout(500);
 ok(!(await p.evaluate(()=>window.__xss)),'hostile narration does not execute');
 ok(!(await p.$('.tx img[src="x"]')),'hostile narration is escaped, not parsed');
@@ -87,12 +86,12 @@ for(let y=2016;y<=2026;y++)for(let m=1;m<=12;m++){if(y===2026&&m>10)break;const 
   rows.push([`01/${mm}/${y}`,'NEFT-ACME SALARY','',90000+(y-2016)*5000,bal]);
   for(let k=0;k<160;k++){const d=String(1+((k*5+m)%28)).padStart(2,'0');rows.push([`${d}/${mm}/${y}`,`UPI-${['SWIGGY','BIGBASKET','AMAZON','UBER','IRCTC','APOLLO'][k%6]}-${k}`,(300+((k*977+m*131+y*7)%9000)).toFixed(2),'',bal])}}
 const big=path.join(tmp,'big.csv');fs.writeFileSync(big,csv(rows));
-let t0=Date.now();await p.setInputFiles('#file',big);await p.waitForSelector('.sheet',{timeout:30000});await p.click('[data-act=impgo]');
+let t0=Date.now();await p.setInputFiles('#file',big);await p.waitForSelector('.sheet',{timeout:30000});await pickAcct(p);await p.click('[data-act=impgo]');
 await p.waitForFunction(()=>!document.querySelector('.sheet'),null,{timeout:30000});
 const dt0=Date.now()-t0;console.log('  import took',dt0,'ms for',rows.length,'rows');ok(dt0<15000,'big import under 15 s');
 for(const v of ['overview','bal','tx','rec']){t0=Date.now();await p.click(`#tabs [data-v=${v}]`);await p.waitForSelector('#main *');const dt=Date.now()-t0;ok(dt<1500,`${v} renders in ${dt} ms`)}
 await p.click('#tabs [data-v=ana]');await p.click('[data-act=range][data-v=all]');
-for(const sub of ['trends','cats','patterns','years']){await p.click('#tabs [data-v=ana]');t0=Date.now();await p.click(`[data-act=anasub][data-v=${sub}]`);await p.waitForSelector('#main svg, #main .hm');const dt=Date.now()-t0;ok(dt<2500,`analytics/${sub} (all time) in ${dt} ms`)}
+for(const sub of ['trends','cats','spree','patterns','years']){await p.click('#tabs [data-v=ana]');t0=Date.now();await p.click(`[data-act=anasub][data-v=${sub}]`);await p.waitForSelector('#main svg, #main .hm, #main .spr');const dt=Date.now()-t0;ok(dt<2500,`analytics/${sub} (all time) in ${dt} ms`)}
 
 console.log('Data survives reloads and other tabs');
 const readState=pg=>pg.evaluate(()=>new Promise(r=>{const q=indexedDB.open('portfolio-db',1);q.onsuccess=()=>{const g=q.result.transaction('kv').objectStore('kv').get('state');g.onsuccess=()=>r(g.result?{n:g.result.n,ts:g.result.ts}:null)}}));

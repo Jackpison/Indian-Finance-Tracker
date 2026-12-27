@@ -1,7 +1,7 @@
 // Accessibility scan (axe-core, WCAG 2 A/AA + best practice) of every screen in both themes. Fictional data only.
 // Run: NODE_PATH=$(npm root -g) node tests/a11y.js   (add --list to print every finding)
 const fs = require('fs'), path = require('path');
-const { launch, URL, ok, done, loadDemo } = require('./lib');
+const { launch, URL, ok, done, loadDemo, sec } = require('./lib');
 const axeSrc = fs.readFileSync(path.join(__dirname, '../node_modules/axe-core/axe.min.js'), 'utf8');
 const LIST = process.argv.includes('--list'), SEEN = new Map();
 (async () => {
@@ -19,14 +19,17 @@ const LIST = process.argv.includes('--list'), SEEN = new Map();
     await p.evaluate(t => { document.documentElement.setAttribute('data-theme', t); }, theme);
     console.log('Theme: ' + theme);
     for (const v of ['overview', 'bal', 'tx', 'cards', 'rec', 'inv', 'ana', 'vault', 'up', 'upd']) {
-      if (v === 'up') { await p.click('[data-act=settings]'); await p.waitForSelector('.setp'); await p.click('[data-act=upview]'); }
-      else await p.click('#tabs [data-v=' + v + ']');
+      if (v === 'upd') { await p.click('[data-act=settings]'); await p.waitForSelector('.setp'); }
+      await p.click('#tabs [data-v=' + v + ']');
       await p.waitForTimeout(500);
       if (v === 'tx') await p.click('.bar .pill:has-text("All time")').catch(() => {});
       await scan(v);
     }
-    await p.click('[data-act=settings]'); await p.waitForSelector('.setp'); await scan('settings');
+    for (const s of ['general', 'appearance', 'family', 'currency', 'rules', 'sync', 'backup', 'tools', 'about', 'danger', 'security']) { await sec(p, s); await scan('settings/' + s); }
     await p.click('[data-act=chglock]'); await p.waitForSelector('#secgo'); await scan('dialog'); await p.click('[data-act=close]');
+    await p.click('.top [data-act=add]'); await p.waitForSelector('#tamt'); await scan('add a payment'); await p.click('[data-act=close]');
+    await p.click('#tabs [data-v=ana]'); for (const s of ['cats', 'spree', 'patterns', 'years', 'people', 'trends']) { await p.click(`[data-act=anasub][data-v=${s}]`); await p.waitForTimeout(250); await scan('analytics/' + s); }
+    await p.setInputFiles('#file', require('path').join(__dirname, '../samples/hdfc-style-statement.csv')); await p.waitForSelector('#modal .prev'); await scan('import'); await p.click('[data-act=impcancel]');
   }
   if (LIST) for (const [k, v] of SEEN) console.log('   ', k, '=>', v);
   h.errors = h.errors.filter(e => !/XMLHttpRequest|preload assets|ERR_FAILED/.test(String(e))); // the scanner reads stylesheets from file:// and trips CORS

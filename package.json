@@ -1,11 +1,11 @@
 {
   "name": "portfolio-finance-tracker",
   "private": true,
-  "version": "0.9.9",
+  "version": "0.10.0",
   "description": "Portfolio — private family finance dashboard. Static site, no build step.",
   "scripts": {
-    "check": "node --check js/app.js && node --check js/theme.js && node --check js/statement.js",
-    "test": "node tests/statement.js && node tests/e2e.js && node tests/features.js && node tests/update.js && node tests/sync.js && node tests/recovery.js && node tests/install.js && node tests/desktop.js && node tests/a11y.js"
+    "check": "node --check js/app.js && node --check js/theme.js && node --check js/statement.js && node --check js/engine.js",
+    "test": "node tests/statement.js && node tests/engine.js && node tests/e2e.js && node tests/money.js && node tests/share.js && node tests/features.js && node tests/update.js && node tests/sync.js && node tests/recovery.js && node tests/install.js && node tests/desktop.js && node tests/a11y.js"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

@@ -18,13 +18,17 @@ exports.launch=async(opts={})=>{
   page.on('request',r=>{const u=r.url();if(!/^(file|data|blob):/.test(u)&&!/^http:\/\/127\.0\.0\.1[:\/]/.test(u))errors.push('EXTERNAL REQUEST '+u)});
   return{browser,ctx,page,errors};
 };
+/* Picks an account in the import dialog when the file does not say which one it is ('new' makes one). */
+exports.pickAcct=async(p,v='new')=>{await p.waitForSelector('#iacct');if(!(await p.$eval('#iacct',e=>e.value))){await p.selectOption('#iacct',v);await p.waitForTimeout(150)}const m=await p.$('#imem');if(m&&!(await m.inputValue()))await m.selectOption({index:1})};
 let fails=0;
 exports.ok=(cond,msg)=>{console.log((cond?'  ok   ':'  FAIL ')+msg);if(!cond)fails++};
 exports.done=async(h)=>{await h.browser.close();if(h.errors.length){console.log('  FAIL console/network errors:',h.errors.slice(0,5));fails++}process.exit(fails?1:0)};
 exports.csv=rows=>'Date,Narration,Debit,Credit,Balance\n'+rows.map(r=>r.join(',')).join('\n')+'\n';
+/* Opens one section of Settings, on a wide or a narrow screen. */
+exports.sec=async(p,k)=>{if(!(await p.$('.setp')))await p.click('[data-act=settings]');const b='#tabs [data-act=sgo][data-v='+k+']';if(await p.isVisible(b))await p.click(b);else await p.selectOption('[data-change=setsec]',k);await p.waitForTimeout(150)};
 /* Restores the fictional family from tests/demo-data.js through Settings > Restore, like a user would. */
 exports.loadDemo=async p=>{const j=JSON.stringify(require('./demo-data').build());
-  await p.click('[data-act=settings]');await p.waitForSelector('.setp');await p.click('[data-act=bkshow]');await p.fill('#bktxt',j);await p.click('[data-act=bkgo]');
+  await p.click('[data-act=settings]');await p.waitForSelector('.setp');await exports.sec(p,'backup');await p.click('[data-act=bkshow]');await p.fill('#bktxt',j);await p.click('[data-act=bkgo]');
   await p.waitForTimeout(800);if(await p.$('.sheet'))await p.click('[data-act=close]').catch(()=>{});await p.waitForTimeout(300)};
 
 exports.PASS='correct horse battery staple';

@@ -12,30 +12,35 @@ No server. No database. No tracking. Your data stays in your browser.</p>
 | | |
 |---|---|
 | **Import anything** | PDF (including password-protected), Excel, CSV/TSV, OFX/QFX. Broker and fund holdings files update Investments. |
-| **Never double counts** | File fingerprint plus row-level matching skips duplicates. An upload log shows what each file added and lets you remove it. |
+| **Never double counts** | File fingerprint plus row-level matching skips duplicates, also between a PDF and a CSV of the same days. The import history lets you take any file back out. |
+| **Shows what is missing** | Files with a balance column are checked row by row. A month-by-month map shows which statements are proven, missing or not imported yet. |
+| **Pinpoint anything** | Search in plain words ("swiggy over 500 nov", "meera hdfc 1,250"). Every total opens the payments behind it. |
+| **Add by hand** | Pick the person, the account or card, the amount and the currency. Edit, split, delete, undo. |
+| **Several currencies** | Accounts, cards and purchases in any of the listed currencies, with totals in the one you choose. You type the rates, so nothing is requested from outside. |
 | **Ten years and more** | IndexedDB storage, yearly roll-ups and FY ranges keep it fast with tens of thousands of rows. |
 | **Family** | Members, accounts, credit cards with limits and utilisation, per-person views. |
-| **Analytics** | Spending flow, income-to-spend Sankey, merchant treemap, daily calendar, year-by-month heatmap, year-over-year lines, savings rate, 3-month outlook, unusual payments, category growth. |
+| **Analytics** | Spending sprees, this month against your usual month, who spends on what, spending flow, income-to-spend Sankey, merchant treemap, daily calendar, year-by-month heatmap, year-over-year lines, savings rate, 3-month outlook, unusual payments, category growth. |
 | **Investments** | Stocks, mutual funds, PPF, EPF, NPS, Sukanya Samriddhi, LIC, FDs, gold, with annual limit trackers. |
-| **Balance** | What you hold today: bank balances and other holdings, as a total and per family member. |
+| **Accounts** | What you have and owe today, per account and per family member, and your money over time. |
 | **Bills** | Recurring payment detection and upcoming bills, transfer matching between your accounts. |
 | **Vault** | Card, account, PAN, Aadhaar and policy numbers. Last four characters show, the rest after you click Reveal. One-click copy. |
 | **Copy anything** | Every transaction can be copied; copy a whole filtered list for Excel or as CSV. |
 | **Data safety** | Every save keeps a mirror copy, the previous version and a daily snapshot, and the app offers to restore them if the main copy goes missing. Another tab can never overwrite newer data. Persistent storage is requested; a banner appears if a save fails. Back up from Settings anyway. |
 | **Updates** | An in-app Updates page installs new GitHub releases onto your own site (needs `update.php` from the release page). |
-| **Themes** | Light, dark and system with an animated reveal. |
+| **Themes** | Light, Dark, Total light and Total dark. |
 
 <p align="center">
 <img src="docs/screenshots/analytics-light.png" width="440" alt="Analytics trends">
 <img src="docs/screenshots/analytics-categories.png" width="440" alt="Analytics categories">
-<img src="docs/screenshots/analytics-patterns.png" width="440" alt="Analytics patterns">
+<img src="docs/screenshots/analytics-sprees.png" width="440" alt="Spending sprees">
+<img src="docs/screenshots/analytics-patterns.png" width="440" alt="Analytics habits">
 <img src="docs/screenshots/analytics-dark.png" width="440" alt="Dark mode">
 </p>
 <p align="center">
 <img src="docs/screenshots/mobile-overview.png" width="220" alt="Mobile overview">
 <img src="docs/screenshots/mobile-analytics.png" width="220" alt="Mobile analytics">
 <img src="docs/screenshots/transactions.png" width="440" alt="Transactions">
-<img src="docs/screenshots/balance.png" width="440" alt="Balance">
+<img src="docs/screenshots/balance.png" width="440" alt="Accounts">
 </p>
 
 ## Install on cPanel (shared hosting)
@@ -124,6 +129,8 @@ version.json      current version (changes with every release)
 CHANGELOG.md      release history
 css/app.css       styles (themes, components, charts)
 js/app.js         application
+js/engine.js      the rules about money (no page code, unit tested)
+js/statement.js   PDF statement parser
 js/theme.js       sets the theme before first paint
 vendor/           pdf.js, SheetJS, Inter and Geist Mono fonts (no CDN)
 assets/           logo
@@ -152,7 +159,7 @@ Fonts: Inter by Rasmus Andersson and Geist Mono by Vercel (SIL Open Font License
 
 ## Desktop app and installing
 
-- **Install from the browser:** open the site and use **Install app** (Settings, About, or the button at the bottom of the side menu). On iPhone use Share, Add to Home Screen.
+- **Install from the browser:** open the site and use **Install app** (Settings, General). On iPhone use Share, Add to Home Screen.
 - **Desktop downloads** (Windows `.exe`, Mac `.dmg`, Linux `.AppImage`/`.deb`) are attached to every release. They show the same app in its own window, with the same encryption and no network of their own. They are not code signed, so Windows ("unknown publisher") and macOS ask you to confirm once. The desktop app keeps its own data: move it between the website and the desktop with a backup file, or use Sync after typing your own server address in Settings.
 - **Build one yourself:** `cd desktop && npm install && npm start` (run) or `npm run dist` (installer in `desktop/dist`).
 

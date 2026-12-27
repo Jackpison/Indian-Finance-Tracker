@@ -1,7 +1,7 @@
 // Mandatory passcode, encrypted sync to a real sync.php (PHP's built-in server) and Transactions pagination.
 // Uses only fictional data. Run: NODE_PATH=$(npm root -g) node tests/sync.js
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process');
-const { launch, ok, done, ROOT, PASS, loadDemo } = require('./lib');
+const { launch, ok, done, ROOT, PASS, loadDemo, sec } = require('./lib');
 
 const site = fs.mkdtempSync(path.join(os.tmpdir(), 'pf-site-'));
 for (const f of ['index.html', 'robots.txt', 'version.json', 'sw.js', 'manifest.webmanifest']) fs.copyFileSync(path.join(ROOT, f), path.join(site, f));
@@ -32,7 +32,7 @@ const post = async (body) => { const r = await fetch(BASE + 'server/sync.php', {
   console.log('Settings');
   await a.click('[data-act=settings]'); await a.waitForSelector('.setp');
   ok(!(await a.$('[data-act=offlock]')), 'no Turn off passcode button');
-  ok(!(await a.$('[data-v=s-accountsandcards]')) && !/Accounts and cards/.test(await a.textContent('.setp')), 'accounts and cards are no longer in Settings');
+  ok(!/Accounts and cards/.test(await a.textContent('.setp')), 'accounts and cards are not in Settings');
   ok(await a.isVisible('#tabs [data-act=sgo]'), 'settings has a section list');
 
   console.log('Pagination');
@@ -49,16 +49,16 @@ const post = async (body) => { const r = await fetch(BASE + 'server/sync.php', {
   ok(!(await a.$('.pager')), 'searching returns to the first page');
   await a.fill('#q', '');
 
-  console.log('Portfolio');
+  console.log('Accounts');
   const tabs = await a.$$eval('#tabs [data-v]', e => e.map(x => x.dataset.v));
-  ok(tabs[0] === 'overview' && tabs[1] === 'bal', 'Portfolio comes right after Overview');
-  await a.click('#tabs [data-v=bal]'); await a.waitForSelector('.lr'); await a.click('.mng summary');
-  ok(/Manage accounts and cards/.test(await a.textContent('#main')) && (await a.$('#main input[data-change=aname]')) !== null, 'accounts and cards are managed on Portfolio');
+  ok(tabs[0] === 'overview' && tabs[1] === 'bal', 'Accounts comes right after Overview');
+  await a.click('#tabs [data-v=bal]'); await a.waitForSelector('.lr'); await a.click('[data-act=setbal]'); await a.waitForSelector('#sbn');
+  ok(await a.isVisible('#sbm') && await a.isVisible('#sbc2') && await a.isVisible('#sbv'), 'name, owner, currency and balance of an account are edited in one form'); await a.click('[data-act=close]');
 
   console.log('Sync to a real sync.php');
   // Sync turns itself on once there is data and the server is empty. Loading the demo data above is that first data.
   for (let k = 0; k < 40 && !(await post({ a: 'info' })).j.exists; k++) await new Promise(r => setTimeout(r, 500));
-  await a.click('[data-act=settings]'); await a.waitForSelector('[data-act=syncnow]', { timeout: 30000 });
+  await sec(a, 'sync'); await a.waitForSelector('[data-act=syncnow]', { timeout: 30000 });
   ok(/On/.test(await a.textContent('#syncst')), 'sync switched itself on once there was data and the server was empty');
   ok(/Synced/.test(await a.textContent('#sidefoot')) && (await a.$('#sidefoot [data-act=locknow]')) !== null, 'the side panel shows sync status and a Lock button');
   const info = (await post({ a: 'info' })).j;
@@ -87,7 +87,7 @@ const post = async (body) => { const r = await fetch(BASE + 'server/sync.php', {
   await b.waitForTimeout(500);
   await b.click('#tabs [data-v=tx]'); await b.click('.bar .pill:has-text("All time")'); await b.waitForSelector('#txrows .txr');
   ok((await b.textContent('#txsum')).replace(/\D+/g, ' ').trim().length > 0 && (await b.$$eval('#txrows .txr', e => e.length)) > 0, 'device B shows the same transactions after entering the passcode');
-  await b.click('[data-act=settings]'); await b.waitForSelector('.setp');
+  await sec(b, 'sync');
   ok(/On/.test(await b.textContent('#syncst')), 'device B has sync switched on');
 
   console.log('Conflicts are never overwritten silently');
@@ -106,7 +106,7 @@ const post = async (body) => { const r = await fetch(BASE + 'server/sync.php', {
   ok(!(await a.isVisible('#modal .sheet')), 'using the server copy closes the dialog');
 
   console.log('Passcode change keeps sync working');
-  await a.click('[data-act=settings]'); await a.waitForSelector('[data-act=chglock]'); await a.click('[data-act=chglock]');
+  await sec(a, 'security'); await a.click('[data-act=chglock]');
   await a.fill('#pwc', PASS); await a.fill('#pw1', 'another long fictional passcode'); await a.fill('#pw2', 'another long fictional passcode'); await a.click('#secgo');
   await a.waitForSelector('#modal', { state: 'hidden', timeout: 40000 }).catch(() => {});
   await a.waitForTimeout(1500);
