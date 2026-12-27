@@ -7,7 +7,8 @@ const { launch, URL, ok, done, csv, loadDemo, sec, pickAcct } = require('./lib')
   const text = s => p.textContent(s), tab = async v => { await p.click(`#tabs [data-v=${v}]`); await W(200); };
   const rows = () => p.$$eval('.txr', e => e.map(x => x.textContent)), find = async q => { await tab('tx'); await p.fill('#q', q); await W(250); return rows(); };
   const nw = async () => { await tab('bal'); return +(await text('.stat .sv')).replace(/[^\d.-]/g, ''); };
-  p.setDefaultTimeout(8000); await p.goto(URL); await loadDemo(p);
+  p.setDefaultTimeout(8000); await p.clock.setFixedTime(new Date('2026-12-27T10:00:00')); // the demo data ends in November 2026, so the checks must not depend on the day they run
+   await p.goto(URL); await loadDemo(p);
 
   console.log('Add a payment for a person and a card');
   await tab('overview'); await p.keyboard.press('n'); await p.waitForSelector('#tamt');
