@@ -4,6 +4,30 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-27
+### Added
+- **Several currencies.** Every account, card and investment can have its own currency. Totals use one home currency that you choose in Settings, Currencies. You type the exchange rates yourself, because the app never contacts another service; each payment uses the rate of its day. A purchase abroad keeps both amounts.
+- **Add a payment** by person, then account or card, with the amount in any currency, a suggested category, a note, "Moved between accounts" and "Save and add another". Payments can also be edited and deleted.
+- **Search that reads plain words** in Transactions: "swiggy over 500 nov", "meera hdfc 1,250", "last month refunds". The search box at the top finds payments too, and typing "450 lunch meera axis" offers to add that payment. New filters for dates and amounts.
+- **Data and imports page:** what is missing or doubtful and what it does to your numbers, a month-by-month map per account (proven, has payments, missing, not imported yet), a sorter for payees nobody recognises, a side-by-side view of payments that may be counted twice, and the import history.
+- **Analytics, Sprees:** bursts of spending far above your normal days, what is above your usual month, and places you go more than before. Analytics, People now shows who spends on what.
+- **Undo** for imports, category changes, deletions, restores and other large changes, until the app is closed.
+- More ways in: paste a table or a file on any page, open a statement with the installed app, or share one to it on Android.
+- Settings: opening page, usual period, a list of everything the app learned about your payees, and a search box.
+### Changed
+- **Income is stricter, so your totals will change.** Money from someone the app does not know used to count as income. It is now "Money received" and stays out of income until you sort it. Salary, interest, dividends and people who pay you regularly still count.
+- **An unfinished period is compared with the same days before it,** not with a whole one, and it is not compared at all while statements are missing. Averages use whole months only.
+- Overview says in words how the period went and shows where every payment was counted. Every number opens the payments behind it.
+- Imports find the account from the number in the file, an earlier import or a balance that carries on, and ask when none of these fit. The balance column is used to prove that a file is complete and to set the balance. Card statements also give the amount due, due date and limit where they are printed.
+- Portfolio is now called Accounts and has one form for everything about an account or card, and a chart of your money over time.
+- Settings opens one section at a time, with the state of each one in the left menu.
+- The whole look was redone as one design, in all four appearance modes and on phones. Blue now means something to press; green and red only mean money in and out.
+### Fixed
+- Removing an import also takes out the balance, deposits and empty accounts it had created.
+- The same payment from a PDF and a CSV with different wording is recognised as one.
+- The small net worth line on Overview was not based on real balances. It now is.
+- Total light and Total dark no longer flash the other menu colour while loading.
+
 ## [0.9.9] - 2026-12-15
 ### Changed
 - Phones: a card's title keeps its own line, and its legend or Flow/Stacked/Share switch drops below it, instead of squeezing the title into two broken lines (Money in and out, Spending flow and similar cards).

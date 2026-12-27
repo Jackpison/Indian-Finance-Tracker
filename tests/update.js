@@ -1,6 +1,6 @@
 /* Update check: served over http, version.json reports a newer release. */
 const http=require('http'),fs=require('fs'),path=require('path');
-const {launch,ROOT,ok,done}=require('./lib');
+const {launch,ROOT,ok,done,sec}=require('./lib');
 const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.ttf':'font/ttf'};
 (async()=>{
   const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';
@@ -15,10 +15,10 @@ const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.jso
   await p.goto(base+'/');await p.waitForTimeout(800);
   ok(local===remote,'version.json matches the running version ('+local+')');
   remote='9.9.9';
-  await p.click('[data-act=settings]');await p.waitForSelector('.setp');
+  await sec(p,'about');
   ok(/v\d+\.\d+\.\d+/.test(await p.textContent('.setp')),'settings shows the app version');
-  ok(!!(await p.$('[data-act=appinstall]')),'Settings offers Install app');await p.click('[data-act=appinstall]');await p.waitForSelector('#modal .sheet');ok(/Install Portfolio/.test(await p.textContent('#modal .sheet')),'Install app explains how to install when the browser gives no prompt');await p.click('#modal [data-act=close]');
-  await p.click('[data-act=chkupd]');await p.waitForSelector('#upd',{timeout:5000});
+  await sec(p,'general');ok(!!(await p.$('[data-act=appinstall]')),'Settings offers Install app');await p.click('[data-act=appinstall]');await p.waitForSelector('#modal .sheet');ok(/Install Portfolio/.test(await p.textContent('#modal .sheet')),'Install app explains how to install when the browser gives no prompt');await p.click('#modal [data-act=close]');
+  await sec(p,'about');await p.click('[data-act=chkupd]');await p.waitForSelector('#upd',{timeout:5000});
   ok(/9\.9\.9/.test(await p.textContent('#upd')),'banner offers the newer version');
   await p.click('[data-act=updx]');ok(!(await p.$('#upd')),'banner can be dismissed');
   let installBody='',auth='passcode';

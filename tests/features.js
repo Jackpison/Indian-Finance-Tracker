@@ -1,32 +1,35 @@
 /* Card due dates, review queue, offline shell files. Run: NODE_PATH=$(npm root -g) node tests/features.js */
 const fs=require('fs'),os=require('os'),path=require('path');
-const {launch,URL,ROOT,ok,done,csv,loadDemo}=require('./lib');
+const {launch,URL,ROOT,ok,done,csv,loadDemo,sec,pickAcct}=require('./lib');
 (async()=>{
 const h=await launch(),p=h.page;const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'pf-'));
 await p.goto(URL);await p.waitForTimeout(1000);await loadDemo(p);
 console.log('Card due day');
-await p.click('#tabs [data-v=bal]');await p.waitForSelector('.mng');await p.click('.mng summary');
-const due=p.locator('input[data-change=adue]').first();await due.fill('15');await due.dispatchEvent('change');await p.waitForTimeout(400);
+await p.click('#tabs [data-v=bal]');await p.waitForSelector('.lr');
+await p.click('.lr:has-text("ICICI Amazon Pay") [data-act=setbal]');await p.waitForSelector('#sbdue');await p.fill('#sbdue','15');await p.click('[data-act=sbsave]');await p.waitForTimeout(400);
 await p.click('#tabs [data-v=cards]');await p.waitForSelector('.duerow .tg');
 ok(/Payment due/.test(await p.textContent('.duerow')),'Cards page shows the next payment due date');
 ok((await p.$$('#main .tg.own')).length>0,'owner tag shown on cards');
 console.log('Review queue');
 const f=path.join(tmp,'odd.csv');fs.writeFileSync(f,csv([['10/11/2026','"QQXZ MYSTERY VENDOR"','500.00','','1000.00']]));
-await p.setInputFiles('#file',f);await p.waitForSelector('.sheet');await p.click('[data-act=impgo]');await p.waitForTimeout(800);
-await p.click('#tabs [data-v=overview]');await p.waitForSelector('.reviewq');
-ok(/without a category/.test(await p.textContent('.reviewq')),'overview offers to review uncategorised payments');
-await p.click('.reviewq [data-act=cat]');await p.waitForSelector('.txr');
-ok((await p.textContent('#txrows')).includes('QQXZ'),'review opens Transactions filtered to Other');
+await p.setInputFiles('#file',f);await p.waitForSelector('.sheet');
+await p.click('[data-act=impgo]');await p.waitForTimeout(200);ok(/Choose which account/.test(await p.textContent('#toast')),'a file that does not name its account is not filed under a guess');
+await pickAcct(p);await p.click('[data-act=impgo]');await p.waitForTimeout(800);
+await p.click('#tabs [data-v=overview]');await p.waitForSelector('.attn .reviewq');
+ok(/without a category/.test(await p.textContent('.attn')),'overview offers to review uncategorised payments');
+await p.click('.reviewq:has-text("without a category") button');await p.waitForSelector('.srtr');
+ok(/Qqxz/i.test(await p.textContent('.srt')),'review opens the sorter with the payee');
+await p.click('.srtr:has-text("QQXZ") [data-act=payee]');await p.waitForSelector('.txr');ok((await p.$$('.txr')).length===1,'and from there its payments');
 console.log('Split');
 await p.click('.txr .tx');await p.click('.txr.open [data-act=txsplit]');await p.waitForSelector('#spa');
 await p.fill('#spa','1');await p.click('[data-act=spgo]');await p.waitForTimeout(500);
-await p.click('[data-act=fclear]');await p.fill('#q','QQXZ');await p.waitForTimeout(400);
+await p.fill('#q','QQXZ');await p.waitForTimeout(400);
 ok((await p.$$('.txr')).length===2,'splitting leaves two rows for the payment');
 console.log('Repair after importing old statements');
 const bad={format:'ift-backup-1',enc:false,data:{tx:[{id:'t1',d:'2026-01-05',desc:'COFFEE SHOP',amt:-100,acct:'a1',m:'m1'},{id:'t2',d:'2026-01-05',desc:'COFFEE SHOP',amt:-100,acct:'a2',m:'m1'},{id:'t3',d:'2023-02-01',desc:'OLD ONE',amt:-50,acct:'a2',m:'m1'}],
  hold:[{id:'h1',name:'icici FD ••8487',type:'FD / RD',m:'m1',invested:100000,value:101317,maturity:'2023-06-24',stm:true,bank:'icici',asof:'2023-03-30'},{id:'h2',name:'ICICI FD ••3892',type:'FD / RD',m:'m1',invested:200000,value:200000,maturity:'2027-01-05',stm:true,bank:'ICICI',asof:'2026-11-19'}],
- uploads:[],vault:[],members:[{id:'m1',name:'Sagar',color:'#3B5BFF'}],accts:[{id:'a1',name:'ICICI Savings ••5535',type:'bank',member:'m1',bank:'ICICI',no:'5535',bal:109022,balAsOf:'2026-11-19'},{id:'a2',name:'icici Savings ••5535',type:'bank',member:'m1',bank:'icici',no:'5535',bal:97326,balAsOf:'2023-03-30'}],rules:{},cur:'INR',order:''}};
-await p.click('[data-act=settings]');await p.waitForSelector('.setp');await p.click('[data-act=bkshow]');await p.fill('#bktxt',JSON.stringify(bad));await p.click('[data-act=bkgo]');await p.waitForTimeout(1000);
+ uploads:[],vault:[],members:[{id:'m1',name:'Asha',color:'#3B5BFF'}],accts:[{id:'a1',name:'ICICI Savings ••5535',type:'bank',member:'m1',bank:'ICICI',no:'5535',bal:109022,balAsOf:'2026-11-19'},{id:'a2',name:'icici Savings ••5535',type:'bank',member:'m1',bank:'icici',no:'5535',bal:97326,balAsOf:'2023-03-30'}],rules:{},cur:'INR',order:''}};
+await sec(p,'backup');await p.click('[data-act=bkshow]');await p.fill('#bktxt',JSON.stringify(bad));await p.click('[data-act=bkgo]');await p.waitForTimeout(1000);
 await p.click('#tabs [data-v=bal]');await p.waitForSelector('.lr');
 const names=await p.$$eval('.lr .ln',e=>e.map(x=>x.textContent));
 ok(names.filter(n=>/Savings/.test(n)).length===1,'duplicate account merged ('+names.join(' | ')+')');
@@ -38,7 +41,7 @@ ok((await p.$$('#themebtn')).length===1&&!(await p.$('[data-theme-set]')),'one s
 const th=()=>p.evaluate(()=>document.documentElement.getAttribute('data-theme'));
 await p.click('#themebtn');await p.waitForTimeout(500);const t1=await th();await p.click('#themebtn');await p.waitForTimeout(500);const t2=await th();
 ok(['light','dark'].includes(t1)&&['light','dark'].includes(t2)&&t1!==t2,'button flips between light and dark ('+t1+' then '+t2+')');
-await p.click('[data-act=settings]');await p.waitForSelector('.setp');
+await sec(p,'appearance');
 for(const [m,theme,sb] of [['tdark','dark','dark'],['tlight','light','light'],['dark','dark',null]]){await p.click('[data-act=theme][data-v='+m+']');await p.waitForTimeout(500);
  const r=await p.evaluate(()=>[document.documentElement.getAttribute('data-theme'),document.documentElement.getAttribute('data-sb')]);ok(r[0]===theme&&r[1]===sb,'appearance '+m+' sets '+r.join('/'))}
 await p.click('[data-act=theme][data-v=light]');await p.waitForTimeout(400);
@@ -51,7 +54,7 @@ for(const f of ['deploy/hosting/htaccess.txt','deploy/hosting/nginx.conf','deplo
 ok(/'robots\.txt'/.test(fs.readFileSync(path.join(ROOT,'deploy/php/update.php'),'utf8')),'update.php may install robots.txt');
 console.log('Cache busting');
 {const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),ver=JSON.parse(fs.readFileSync(path.join(ROOT,'version.json'))).version;
- for(const f of ['css/app.css','js/theme.js','js/statement.js','js/app.js'])ok(html.includes(f+'?v='+ver+'"'),f+' is loaded with ?v='+ver);
+ for(const f of ['css/app.css','js/theme.js','js/statement.js','js/engine.js','js/app.js'])ok(html.includes(f+'?v='+ver+'"'),f+' is loaded with ?v='+ver);
  ok(/FilesMatch "\\.\(html\|json\|js\|css\|webmanifest\)\$"/.test(fs.readFileSync(path.join(ROOT,'deploy/hosting/htaccess.txt'),'utf8')),'.htaccess revalidates JS and CSS on each load')}
 console.log('Wrong bank and owner after importing old statements (fictional family)');
 const mixAccts=[{id:'a1',name:'SBI Savings ••0872',type:'bank',member:'m1',bank:'SBI',no:'0872',bal:192367,balAsOf:'2024-03-30'},
@@ -60,7 +63,7 @@ const mix=extra=>({format:'ift-backup-1',enc:false,data:{tx:[{id:'t1',d:'2024-03
  hold:[{id:'h1',name:'SBI FD ••4582',type:'FD / RD',m:'m1',invested:250000,value:252828,maturity:'2022-06-07',stm:true,bank:'SBI',asof:'2024-03-30'},
   {id:'h2',name:'ICICI FD ••8605',type:'FD / RD',m:'m1',invested:110000,value:110000,maturity:'2026-12-05',stm:true,bank:'ICICI',asof:'2026-11-19'}],
  uploads:[],vault:[],members:[{id:'m1',name:'Asha',color:'#3B5BFF'},{id:'m2',name:'Ravi',color:'#E0457B'}],accts:[...mixAccts,...extra],rules:{},cur:'INR',order:''}});
-const restoreBk=async o=>{await p.click('[data-act=settings]');await p.waitForSelector('.setp');await p.click('[data-act=bkshow]');await p.fill('#bktxt',JSON.stringify(o));await p.click('[data-act=bkgo]');await p.waitForTimeout(1000)};
+const restoreBk=async o=>{await sec(p,'backup');await p.click('[data-act=bkshow]');await p.fill('#bktxt',JSON.stringify(o));await p.click('[data-act=bkgo]');await p.waitForTimeout(1000)};
 const sampleStmt=path.join(ROOT,'samples/icici-style-statement.pdf');
 await restoreBk(mix([]));
 await p.click('#tabs [data-v=overview]');await p.click('.mem .pill:has-text("Everyone")');
@@ -69,7 +72,7 @@ ok((await p.$eval('#imem',e=>e.value))==='','with Everyone selected the import a
 await p.click('[data-act=stmtgo]');await p.waitForTimeout(400);
 ok(/Choose who/.test(await p.textContent('#toast'))&&!!(await p.$('#imem')),'import is refused until a person is chosen');
 await p.click('[data-act=impcancel]');await p.waitForTimeout(400);
-await p.click('[data-act=settings]');await p.waitForSelector('.setp');
+await sec(p,'tools');
 await p.fill('#bkfrom','sbi');await p.fill('#bkto','icici');await p.click('[data-act=bkfix]');await p.waitForTimeout(500);
 await p.click('#tabs [data-v=bal]');await p.waitForSelector('.lr');
 ok(!(await p.textContent('#main')).includes('SBI'),'renaming the bank removes every SBI label, and the old SBI deposit is dropped as stale');
@@ -109,13 +112,13 @@ await p.click('#tabs [data-v=bal]');await p.waitForSelector('.lr');
 const main1=await p.textContent('#main');
 ok(!/ICICI BANK/.test(main1)&&((main1.match(/ICICI Savings ••0872/g)||[]).length===1),'"ICICI BANK" and "ICICI" are one bank, so the account is merged into one row');
 ok(/₹86,030/.test(main1)&&!/₹16,721/.test(main1),'the newer balance wins after the merge');
-ok(/₹86,030\.00/.test(main1),'Portfolio balances show paise (.00)');
-{const own=await p.$$eval('#main .card:has(h3:text-is("Fixed deposits")) .lr',r=>r.map(x=>(x.querySelector('.tg.own')||{}).textContent||''));ok(own.length===2&&own.includes('Asha')&&own.includes('Ravi'),'each fixed deposit on Portfolio shows its owner tag ('+own.join(',')+')');}
+ok(/₹86,030\.00/.test(main1),'Account balances show paise (.00)');
+{const own=await p.$$eval('#main .card:has(h2:text-is("Fixed deposits")) .lr',r=>r.map(x=>(x.querySelector('.tg.own')||{}).textContent||''));ok(own.length===2&&own.includes('Asha')&&own.includes('Ravi'),'each fixed deposit on Accounts shows its owner tag ('+own.join(',')+')');}
 await p.click('.mem .pill:has-text("Everyone")').catch(()=>{});
 await p.setInputFiles('#file',sampleStmt);await p.waitForSelector('#imem',{timeout:30000});
 ok((await p.$eval('#ibank',e=>e.value))==='AXIS'&&/already have this account number under AXIS/.test(await p.textContent('#modal')),'a statement whose account number you already have uses that account\'s bank, and says so');
 await p.click('[data-act=impcancel]').catch(()=>{});await p.waitForTimeout(300);if(await p.$('.sheet'))await p.click('[data-act=close]').catch(()=>{});
-await p.click('[data-act=settings]');await p.waitForSelector('.setp');
+await sec(p,'danger');
 await p.click('[data-act=memwipe]');await p.waitForSelector('#mwm');
 await p.selectOption('#mwm','m1');await p.waitForTimeout(200);
 ok(/Asha[\s\S]*4 transactions|Asha has/.test(await p.textContent('#modal')),'the dialog shows what will be removed');
@@ -127,10 +130,10 @@ ok(/RAVI CAFE/.test(txt)&&!/ASHA PHARMACY|NEW SHOP|OLD SHOP/.test(txt),'only Ash
 await p.click('#tabs [data-v=bal]');await p.waitForSelector('.lr');
 const main2=await p.textContent('#main');
 ok(/HDFC Savings/.test(main2)&&!/ICICI Savings|AXIS Savings/.test(main2),'only Asha\'s accounts were deleted');
-await p.click('[data-act=settings]');await p.waitForSelector('.setp');
+await sec(p,'family');
 const famNames=()=>p.$$eval('.setp input[data-change=mname]',e=>e.map(x=>x.value));
 ok((await famNames()).includes('Asha'),'Asha stays in the family unless you choose to remove her');
-await p.click('[data-act=memwipe]');await p.waitForSelector('#mwm');await p.selectOption('#mwm','m1');await p.check('#mwr');await p.click('[data-act=mwgo]');await p.waitForTimeout(500);
+await sec(p,'danger');await p.click('[data-act=memwipe]');await p.waitForSelector('#mwm');await p.selectOption('#mwm','m1');await p.check('#mwr');await p.click('[data-act=mwgo]');await p.waitForTimeout(500);await sec(p,'family');
 ok(!(await famNames()).includes('Asha')&&(await famNames()).includes('Ravi'),'"also remove from the family" removes the person too');
 console.log('Needs attention and People');
 const att={format:'ift-backup-1',enc:false,data:{tx:[
