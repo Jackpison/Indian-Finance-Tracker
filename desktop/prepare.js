@@ -7,6 +7,7 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out);
 for (const f of ['index.html', 'manifest.webmanifest', 'version.json']) fs.copyFileSync(path.join(root, f), path.join(out, f));
 for (const d of ['css', 'js', 'assets', 'vendor']) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true });
+fs.copyFileSync(path.join(root, 'LICENSE'), path.join(out, 'LICENSE'));
 fs.copyFileSync(path.join(root, 'CHANGELOG.md'), path.join(out, 'assets/changelog.md'));
 const v = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8')).version,
   pj = path.join(__dirname, 'package.json'),

@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-28
+### Added
+- **A licence.** Wealth Ledger is free software under the GPL-3.0. The licence is in the project, the ZIP and the desktop app.
+### Fixed
+- Opening Add payment, the search box or a password question moves the cursor at once instead of a moment later, so fast typing cannot end up in the wrong field.
+
 ## [0.11.0] - 2026-12-28
 The app is now called **Wealth Ledger**. Your data, passcode, sync and backups carry on as they are.
 ### Added

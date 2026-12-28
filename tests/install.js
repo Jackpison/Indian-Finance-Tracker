@@ -23,6 +23,7 @@ ok(
   lst.includes('update.php') && lst.includes('sync.php') && !lst.includes('update.config.example.php'),
   'the release ZIP holds the app, sync.php and update.php (so a hand-extracted site can update itself), not the example config'
 );
+ok(lst.includes('LICENSE'), 'the licence is in the ZIP');
 ok(lst.includes('assets/changelog.md') && lst.includes('assets/icon.svg'), 'the changelog for the Updates page and the icons are in it');
 // A ZIP shaped like the old releases (with update.php and an example config) must still install and tidy up.
 fs.mkdirSync(path.join(t, 'x'));

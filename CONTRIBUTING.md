@@ -11,6 +11,8 @@ This is a small, private-use project that is open to read. Fixes and ideas are w
   (`tests/demo-data.js`, `samples/`).
 - Status is never shown by colour alone, text must stay readable in both themes, motion respects reduced-motion.
 
+- What you contribute is shared under the project's licence, [GPL-3.0](LICENSE).
+
 ## Set up and check
 ```bash
 python3 -m http.server           # then open http://localhost:8000

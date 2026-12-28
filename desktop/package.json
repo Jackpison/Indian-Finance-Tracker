@@ -1,14 +1,14 @@
 {
   "name": "wealth-ledger-desktop",
   "productName": "Wealth Ledger",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "private": true,
   "description": "Wealth Ledger: a private money dashboard for the whole family, as a desktop app",
   "author": {
     "name": "Jackpison",
     "email": "31643236+Jackpison@users.noreply.github.com"
   },
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "main": "main.js",
   "scripts": {
     "prepare-app": "node prepare.js",

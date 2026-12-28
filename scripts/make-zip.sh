@@ -9,6 +9,7 @@ case "$OUT" in /*) ABS="$OUT";; *) ABS="$PWD/$OUT";; esac
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 cp -r index.html robots.txt version.json sw.js manifest.webmanifest css js assets vendor "$STAGE/"
+cp LICENSE "$STAGE/"
 cp CHANGELOG.md "$STAGE/assets/changelog.md" # shown in Settings, Updates and help
 # sync.php and update.php sit at the root of the ZIP: extracted by hand the site can update itself, and an updater files them under server/.
 cp deploy/php/sync.php deploy/php/update.php "$STAGE/"

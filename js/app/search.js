@@ -172,7 +172,7 @@ function openCmd(q = '', groups = null) {
   $('#cmd').hidden = false;
   $('#cmdq').value = q;
   drawCmd();
-  setTimeout(() => $('#cmdq').focus(), 20);
+  $('#cmdq').focus();
 }
 function closeCmd() {
   $('#cmd').hidden = true;

@@ -717,7 +717,7 @@ Object.assign(A, {
       return a ? payForm({ m: a.member, acct: a.id }) : payForm({});
     }
     payForm({});
-    setTimeout(() => $('#tamt') && $('#tamt').focus(), 30);
+    $('#tamt')?.focus();
   },
   axt(e) {
     axRead();

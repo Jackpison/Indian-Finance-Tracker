@@ -298,7 +298,7 @@ function askSecret(title, sub) {
       `<h2>${esc(title)}</h2><p class="sub">${esc(sub)}</p><div class="fld"><label for="pw">Passcode</label><input id="pw" type="password" autocomplete="off"></div><div class="acts"><button class="btn" data-act="pwcancel">Cancel</button><button class="btn primary" data-act="pwok">Continue</button></div>`
     );
     window.__pw = res;
-    setTimeout(() => $('#pw') && $('#pw').focus(), 30);
+    $('#pw')?.focus();
   });
 }
 async function restoreObj(j) {

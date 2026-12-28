@@ -319,7 +319,7 @@ function askPassword(file, wrong) {
     modal(`<h2>This PDF is password protected</h2><p class="sub">${esc(file)}. Banks usually set the password to a mix of your name, date of birth or card digits. It stays in your browser.</p>${wrong ? '<p class="out">That password did not work. Try again.</p>' : ''}
   <div class="fld"><label for="pw">Password</label><input id="pw" type="password" autocomplete="off"></div><div class="acts"><button class="btn" data-act="pwcancel">Skip file</button><button class="btn primary" data-act="pwok">Unlock</button></div>`);
     window.__pw = res;
-    setTimeout(() => $('#pw') && $('#pw').focus(), 30);
+    $('#pw')?.focus();
   });
 }
 async function pdfRows(file, buf) {

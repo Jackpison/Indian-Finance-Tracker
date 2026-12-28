@@ -17,7 +17,7 @@
  */
 declare(strict_types=1);
 
-const ALLOWED = ['update.php', 'index.html', 'robots.txt', 'sync.php', 'version.json', 'sw.js', 'manifest.webmanifest', 'css/', 'js/', 'assets/', 'vendor/', '.htaccess'];
+const ALLOWED = ['update.php', 'index.html', 'robots.txt', 'sync.php', 'version.json', 'sw.js', 'manifest.webmanifest', 'css/', 'js/', 'assets/', 'vendor/', '.htaccess', 'LICENSE'];
 const OWN = ['css', 'js'];    // folders that hold nothing but the app: files a new version no longer has are removed
 const KEEP_BACKUPS = 4;
 const CHECK_TTL = 120;        // seconds an answer from GitHub is reused, so visitors cannot use up its hourly limit

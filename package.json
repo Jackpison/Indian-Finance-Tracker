@@ -1,7 +1,8 @@
 {
   "name": "wealth-ledger",
   "private": true,
-  "version": "0.11.0",
+  "license": "GPL-3.0-only",
+  "version": "0.11.1",
   "description": "Wealth Ledger: a private family money dashboard. Static site, no build step.",
   "scripts": {
     "check": "bash scripts/check-versions.sh && bash scripts/check-source.sh && node scripts/lint.js && prettier --check \"js/**/*.js\" \"tests/*.js\" \"scripts/*.js\" \"desktop/*.js\" sw.js",

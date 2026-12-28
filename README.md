@@ -10,6 +10,7 @@ Import bank, card and mutual fund statements. See what you have, where it goes, 
 <p align="center">
 <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Jackpison/Wealth-Ledger?style=flat-square&label=release&color=3b6cf6&labelColor=14181f" alt="Latest release"></a>
 <a href="../../actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Jackpison/Wealth-Ledger/ci.yml?branch=main&style=flat-square&label=tests&labelColor=14181f" alt="Tests"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-3b6cf6?style=flat-square&labelColor=14181f" alt="GPL-3.0 licence"></a>
 <img src="https://img.shields.io/badge/data-encrypted%20on%20your%20device-3b6cf6?style=flat-square&labelColor=14181f" alt="Data is encrypted on your device">
 <img src="https://img.shields.io/badge/third%20parties-none-3b6cf6?style=flat-square&labelColor=14181f" alt="No third parties">
 </p>
@@ -236,8 +237,10 @@ Run `scripts/bump.sh X.Y.Z`, add a `## [X.Y.Z]` section to `CHANGELOG.md`, run t
 
 </details>
 
-## Credits
+## Licence and credits
 
-[pdf.js](https://mozilla.github.io/pdf.js/) by Mozilla, [SheetJS](https://sheetjs.com), [Lucide](https://lucide.dev) icons, and the fonts [Inter](https://rsms.me/inter/) and [Geist Mono](https://vercel.com/font).
+Wealth Ledger is free software under the [GPL-3.0](LICENSE). You may use, change and share it; if you pass on a changed version, share its code under the same licence.
+
+The bundled parts keep their own licences: [pdf.js](https://mozilla.github.io/pdf.js/) by Mozilla and [SheetJS](https://sheetjs.com) (Apache-2.0), [Lucide](https://lucide.dev) icons (ISC), and the fonts [Inter](https://rsms.me/inter/) and [Geist Mono](https://vercel.com/font) (SIL OFL).
 
 <p align="right"><a href="#readme-top">↑ Back to top</a></p>
