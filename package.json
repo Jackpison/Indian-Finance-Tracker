@@ -4,7 +4,7 @@
   "version": "0.11.0",
   "description": "Wealth Ledger: a private family money dashboard. Static site, no build step.",
   "scripts": {
-    "check": "node scripts/lint.js && prettier --check \"js/**/*.js\" \"tests/*.js\" \"scripts/*.js\" \"desktop/*.js\" sw.js",
+    "check": "bash scripts/check-versions.sh && bash scripts/check-source.sh && node scripts/lint.js && prettier --check \"js/**/*.js\" \"tests/*.js\" \"scripts/*.js\" \"desktop/*.js\" sw.js",
     "format": "prettier --write \"js/**/*.js\" \"tests/*.js\" \"scripts/*.js\" \"desktop/*.js\" sw.js",
     "test": "node tests/run.js",
     "icons": "node scripts/make-icons.js"

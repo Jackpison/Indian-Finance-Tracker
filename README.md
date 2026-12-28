@@ -202,7 +202,7 @@ Vanilla JavaScript and CSS, no build step. Read [docs/NOTES.md](docs/NOTES.md) f
 ```bash
 npm install
 npx playwright install chromium
-npm run check       # unknown names, unused code, formatting
+npm run check       # versions, safety rules, unknown names, unused code, formatting
 npm test            # every test (some need php)
 ```
 

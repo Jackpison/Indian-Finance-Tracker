@@ -56,7 +56,7 @@ ${part(
   `<ol class="steps"><li>Download <code>wealth-ledger-v${VERSION}.zip</code> from the latest release on GitHub.</li>
 <li>In cPanel open <b>File Manager</b>, go to <code>public_html</code> and make a folder such as <code>finance</code>.</li>
 <li>Upload the ZIP into it, right-click it and choose <b>Extract</b>. <code>index.html</code> must sit directly in that folder.</li>
-<li>Open <b>SSL/TLS Status</b> and run AutoSSL. Browsers only allow encryption on <code>https://</code>.</li>
+<li>Open <b>SSL/TLS Status</b> and run AutoSSL. Browsers only allow encryption on HTTPS addresses.</li>
 <li>Visit <code>yourdomain.com/finance/</code>.</li>
 <li>Optional: <b>Directory Privacy</b> puts a second password in front of the folder.</li></ol>`
 )}
