@@ -257,6 +257,7 @@ function buildTx(imp) {
     if (imp.flip) a = -a;
     let desc = (m.desc >= 0 ? r[m.desc] : '') || r.filter((c, i) => i !== m.date && isNaN(num(c))).join(' ');
     desc = desc.replace(/\s+/g, ' ').trim() || 'Transaction';
+    if (E.NOTPAY.test(desc)) continue;
     const b = m.bal >= 0 ? cellBal(r[m.bal]) : undefined;
     out.push({ d, desc, amt: Math.round(a * 100) / 100, ...(b !== undefined ? { b } : {}) });
   }
@@ -416,6 +417,11 @@ async function pdfRows(file, buf) {
       .join(' ')
       .replace(/\s+/g, ' ')
       .trim();
+    if (E.NOTPAY.test(desc)) {
+      /* not a payment, but an opening balance tells whether the first payment went in or out */
+      if (!/total/i.test(desc)) prevBal = Math.abs(num(r.am[r.am.length - 1][0]));
+      continue;
+    }
     if (desc.length < 2) continue;
     const raw = first[0].trim(),
       v = Math.abs(num(raw));

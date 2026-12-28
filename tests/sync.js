@@ -61,7 +61,7 @@ const post = async body => {
   console.log('Pagination');
   await loadDemo(a);
   await a.click('#tabs [data-v=tx]');
-  await a.click('.bar .pill:has-text("All time")');
+  await a.selectOption('#fysel', 'all');
   await a.waitForSelector('.pager');
   const first = await a.textContent('#txrows .txr .ds b');
   const rows1 = await a.$$eval('#txrows .txr', e => e.length);
@@ -156,7 +156,7 @@ const post = async body => {
   await b.waitForSelector('#gate', { state: 'hidden', timeout: 30000 });
   await b.waitForTimeout(500);
   await b.click('#tabs [data-v=tx]');
-  await b.click('.bar .pill:has-text("All time")');
+  await b.selectOption('#fysel', 'all');
   await b.waitForSelector('#txrows .txr');
   ok(
     (await b.textContent('#txsum')).replace(/\D+/g, ' ').trim().length > 0 && (await b.$$eval('#txrows .txr', e => e.length)) > 0,

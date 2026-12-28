@@ -44,7 +44,17 @@ const CATS = [
   ['Other', '#98A2B3']
 ];
 const CC = Object.fromEntries(CATS);
-const pretty = k => k.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+const ACRO = new Set(
+  'PPF NPS EPF EMI SIP LIC ATM UPI HDFC ICICI SBI HPCL BPCL IOCL BESCOM BSES IRCTC FD RD GST TDS NEFT IMPS RTGS NACH ACH PVR BSNL DTH TV KFC BMTC DMRC CRED AXB MF USA UK'.split(
+    ' '
+  )
+);
+const NICE = { 'INT PD': 'Interest', 'INT CR': 'Interest', 'SB INT': 'Interest', 'CREDIT INTEREST': 'Interest' };
+/** A payee as people write it: “PPF deposit” stays PPF, a code in capitals becomes a word. */
+const pretty = k => {
+  const u = String(k).toUpperCase();
+  return NICE[u] || u.replace(/[A-Z][A-Z']*/g, w => (ACRO.has(w) ? w : w[0] + w.slice(1).toLowerCase()));
+};
 const categorize = (desc, amt) => E.categorize(desc, amt, S.rules);
 
 /* ---------- holdings ---------- */

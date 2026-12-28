@@ -524,9 +524,6 @@ Object.assign(A, {
   copyuse(e) {
     useCopy(e.dataset.v);
   },
-  how(e, ev) {
-    S._how = !e.parentElement.open;
-  },
   lastx() {
     S._last = null;
     render();
@@ -635,6 +632,19 @@ Object.assign(A, {
     if (t.trim().split('\n').length < 2) return toast('Paste the header row and at least one payment');
     closeModal();
     takeFiles([new File([t], pasteN(), { type: 'text/csv' })]);
+  },
+  famdlg() {
+    famDlg();
+  },
+  famgo() {
+    const ks = [...document.querySelectorAll('.famk:checked')].map(c => c.value);
+    if (!ks.length) return toast('Tick at least one');
+    mark('family transfers');
+    const n = ks.reduce((a, k) => a + applyRule(k, 'Transfers'), 0);
+    save();
+    closeModal();
+    render();
+    toast(`${plur(n, 'payment')} now count as transfers`, { undo: 1 });
   },
   srt(e) {
     sortOne(e.dataset.k, e.dataset.v);

@@ -34,6 +34,24 @@ fs.writeFileSync(path.join(t, 'x/js/.htaccess'), 'never');
 fs.writeFileSync(path.join(t, 'x/update.config.example.php'), '<?php return [];');
 cp.execSync('zip -qr ../q.zip .', { cwd: path.join(t, 'x') });
 fs.writeFileSync(path.join(t, 'q.sha'), cp.execSync('sha256sum q.zip', { cwd: t }).toString().split(' ')[0]);
+// Which release file the updater asks for: only the one with the app's name, and only together with its checksum.
+const rel = names => {
+  const src = fs
+      .readFileSync(path.join(ROOT, 'deploy/php/update.php'), 'utf8')
+      .match(/function latest\(array \$cfg\): array \{[\s\S]*?\n\}/)[0],
+    j = JSON.stringify({ tag_name: 'v9.9.9', assets: names.map(n => ({ name: n, browser_download_url: 'u/' + n })) });
+  fs.writeFileSync(
+    path.join(t, 'latest.php'),
+    `<?php function http_get($u){return '${j}';} ${src} try{echo latest(['repo'=>'a/b'])['zip'];}catch(Throwable $e){echo 'none';}`
+  );
+  return cp.execFileSync('php', [path.join(t, 'latest.php')]).toString();
+};
+ok(
+  rel(['wealth-ledger-v9.9.9.zip', 'wealth-ledger-v9.9.9.zip.sha256']) === 'u/wealth-ledger-v9.9.9.zip' &&
+    rel(['wealth-ledger-v9.9.9.zip']) === 'none' &&
+    rel(['other-v9.9.9.zip', 'other-v9.9.9.zip.sha256']) === 'none',
+  'the updater takes the ZIP with the name of the app, and only with its checksum'
+);
 // An old-layout site: everything next to index.html.
 fs.writeFileSync(path.join(site, 'update.php'), '<?php // OLD');
 fs.writeFileSync(path.join(site, 'index.html'), 'old');

@@ -38,6 +38,13 @@ function sayCheck(x) {
         b: 'Compare them',
         act: 'dups'
       };
+    case 'family':
+      return {
+        t: `${plur(x.n, 'payment')} to or from your own family (${money(x.v)})`,
+        d: 'They count as spending or as unexplained income now. If the money only changed hands at home, it is neither.',
+        b: 'Look at them',
+        act: 'famdlg'
+      };
     case 'recv':
       return {
         t: `${plur(x.n, 'payment')} received that nobody has explained (${money(x.v)})`,
@@ -108,7 +115,7 @@ function attentionCards() {
   const l = HEALTH().filter(x => !x.a || S.member === 'all' || acctOf(x.a).member === S.member);
   if (!l.length) return '';
   const n = 3;
-  return `<section class="card s12 attn" aria-label="Needs attention"><div class="ch"><div><h2 class="h">Needs attention</h2><div class="cs">Things that make the numbers on this page less complete</div></div>${l.length > n ? `<button class="btn sm link" data-act="view" data-v="up">See all ${l.length}</button>` : ''}</div>${l.slice(0, n).map(checkRow).join('')}</section>`;
+  return `<section class="card attn" aria-label="Needs attention"><div class="ch"><div><h2 class="h">Needs attention</h2><div class="cs">Things that make the numbers on this page less complete</div></div>${l.length > n ? `<button class="btn sm link" data-act="view" data-v="up">See all ${l.length}</button>` : ''}</div>${l.slice(0, n).map(checkRow).join('')}</section>`;
 }
 /** What the last import did, until you close it. */
 function impBanner() {
@@ -143,7 +150,7 @@ function checkView(L, b) {
    <section class="card s5 score"><div class="hrow"><span class="word ${!b ? 'warn' : must.length ? 'warn' : 'ok'}">${!b ? 'Empty' : must.length ? plur(must.length, 'thing') + ' to check' : 'Complete'}</span></div><h2 class="h">${!b ? 'Nothing imported yet' : must.length ? 'Your totals are close, but not proven' : 'As far as your files show, nothing is missing'}</h2>
     ${b ? factL([['info', `Data from ${fd(b.mn)} to <b>${fd(b.mx)}</b>`], [proof ? 'ok' : 'info', proof ? `${plur(proof, 'statement')} proven: every row matches the bank's own balance` : 'No statement proven yet. Files with a balance column can be checked row by row.'], dups && ['ok', `${dups.toLocaleString('en-IN')} duplicate rows were recognised and left out`], xfCount() && ['ok', `${plur(xfCount(), 'transfer')} between your own accounts, not counted as spending`]]) : ''}</section>
    ${L.length ? `<section class="card s12 attn"><div class="ch"><div><h2 class="h">What to check</h2><div class="cs">Most important first, with what each one does to your numbers</div></div></div>${L.map(checkRow).join('')}</section>` : ''}
-   ${ac.length ? `<section class="card s12"><div class="ch"><div><h2 class="h">What you have, month by month</h2><div class="cs">Hover a square for details</div></div><span class="legend">${['ok', 'data', 'quiet', 'gap', 'late'].map(k => `<span><i class="cv ${k}"></i>${COV[k][0]}</span>`).join('')}</span></div><div class="scroll"><div class="covg">${ac.map(a => `<button class="lm" data-act="acctx" data-id="${a.id}"><span class="ln">${esc(a.name)}</span><span class="lsub">${ownTag(a.member)}</span></button>${covStrip(a, ks)}`).join('')}<span></span><span class="covx">${ks.map((k, i) => `<small>${i % 3 === 0 ? mon(k).replace(' 20', " '") : ''}</small>`).join('')}</span></div></div></section>` : ''}</div>`;
+   ${ac.length ? `<section class="card s12"><div class="ch"><div><h2 class="h">What you have, month by month</h2><div class="cs">Hover a square for details</div></div></div>${covLegend()}<div class="scroll"><div class="covg">${ac.map(a => `<button class="lm" data-act="acctx" data-id="${a.id}"><span class="ln">${esc(a.name)}</span><span class="lsub">${ownTag(a.member)}</span></button>${covStrip(a, ks)}`).join('')}<span></span><span class="covx">${ks.map((k, i) => `<small>${i % 3 === 0 ? mon(k).replace(' 20', " '") : ''}</small>`).join('')}</span></div></div></section>` : ''}</div>`;
 }
 /** Payments nobody has explained, one line per payee. One answer sorts all of them, now and in later imports. */
 function sortGroups() {
@@ -182,6 +189,15 @@ function sortView() {
           .join('')}${e.in ? '' : '<option value="Other">Leave as Other</option>'}</select></div></div>`
     )
     .join('')}</div>${G.length > 40 ? `<p class="faint">${G.length - 40} smaller ones follow after these.</p>` : ''}</section>`;
+}
+/** Payees that carry a family member's name. A shop can share a first name, so you tick the ones that are really family. */
+function famDlg() {
+  const x = HEALTH().find(h => h.k === 'family');
+  if (!x) return closeModal();
+  const g = sortGroups().filter(e => x.keys.includes(e.k));
+  modal(
+    `<h2>Money inside the family</h2><p class="sub">These payees share a name with someone in your family. The ticked ones become transfers, so they are neither income nor spending.</p><div class="rows">${g.map(e => `<label class="lr fam"><input type="checkbox" class="famk" value="${esc(e.k)}" checked><span class="lm"><b class="ln">${esc(pretty(e.k.replace('+', '')))}</b><span class="lsub">${esc(e.ex.desc.slice(0, 70))}</span><span class="lsub">${plur(e.n, 'payment')} · ${e.in ? 'money in' : 'money out'} · last ${fd(e.last)}</span></span><span class="num ${e.in ? 'in' : ''}">${e.in ? '+' : '−'}${money(e.v)}</span></label>`).join('')}</div><div class="acts"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="famgo">Count as transfers</button></div>`
+  );
 }
 /** Applies a category to every payment with the same payee and direction. */
 function applyRule(k, cat) {

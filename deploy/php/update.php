@@ -88,13 +88,10 @@ function latest(array $cfg): array {
     if (!is_array($rel) || empty($rel['tag_name'])) throw new RuntimeException('Could not read the latest release from GitHub. Try again in a few minutes.');
     $ver = ltrim((string)$rel['tag_name'], 'v');
     if (!preg_match('~^\d+\.\d+\.\d+$~', $ver)) throw new RuntimeException('Unexpected release tag.');
-    $zip = $sha = null;
     $url = array_column($rel['assets'] ?? [], 'browser_download_url', 'name');
-    foreach (["wealth-ledger-v$ver.zip", "portfolio-v$ver.zip"] as $n) { // the second is what releases up to 0.10 are called
-        if (!$zip && isset($url[$n], $url["$n.sha256"])) { $zip = $url[$n]; $sha = $url["$n.sha256"]; }
-    }
-    if (!$zip || !$sha) throw new RuntimeException("Release $ver has no ZIP and checksum attached yet. They are added a few minutes after it is published.");
-    return ['version' => $ver, 'zip' => $zip, 'sha' => $sha, 'at' => substr((string)($rel['published_at'] ?? ''), 0, 10), 'notes' => (string)($rel['body'] ?? '')];
+    $n = "wealth-ledger-v$ver.zip";
+    if (!isset($url[$n], $url["$n.sha256"])) throw new RuntimeException("Release $ver has no ZIP and checksum attached yet. They are added a few minutes after it is published.");
+    return ['version' => $ver, 'zip' => $url[$n], 'sha' => $url["$n.sha256"], 'at' => substr((string)($rel['published_at'] ?? ''), 0, 10), 'notes' => (string)($rel['body'] ?? '')];
 }
 /** The latest release, asked from GitHub at most once in CHECK_TTL seconds. */
 function latest_cached(array $cfg, string $here): array {

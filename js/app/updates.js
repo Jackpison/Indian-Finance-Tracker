@@ -173,12 +173,12 @@ function updView() {
             `<label class="sw"><input type="checkbox" data-change="upddaily" ${upd.daily !== false ? 'checked' : ''} aria-label="Check once a day"><i></i></label>`
           )
         : '') +
-      (a.latest && a.previous === undefined && !u.nophp
+      (((a.latest && a.previous === undefined) || /^The release has no ZIP/.test(u.err || '')) && !u.nophp
         ? row(
             'server',
             '#E8792B',
             'The updater on your server is an older one',
-            'It still installs new versions. To also get Go back, download update.php from the release page once and upload it into the <code>server</code> folder. After that it updates itself.',
+            'It looks for the app under its old name, so it cannot fetch versions after 0.11.0. Take <code>update.php</code> out of the release ZIP and upload it into the <code>server</code> folder once. After that it updates itself, and you get Go back.',
             ''
           )
         : '') +
@@ -196,7 +196,7 @@ function updView() {
             'server',
             '#E8792B',
             'One-time setup on your site',
-            `${web ? 'This site has no updater yet: <code>update.php</code> is missing.' : 'Updates only work on a site opened over http(s).'} It comes in the release ZIP and as a separate download on the release page. Upload it next to <code>index.html</code>, or into the <code>server</code> folder, and press Check now.`,
+            `${web ? 'This site has no updater yet: <code>update.php</code> is missing.' : 'Updates only work on a site opened over http(s).'} It is in the release ZIP. Upload it next to <code>index.html</code>, or into the <code>server</code> folder, and press Check now.`,
             ''
           )
         : '');

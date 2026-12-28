@@ -111,15 +111,15 @@ const TABS = [
   ['up', 'Data and imports', ICON.data]
 ];
 const HEAD = {
-  overview: ['Overview', 'What came in, what went out and what you have'],
-  bal: ['Accounts', 'What you have and owe, account by account'],
-  tx: ['Transactions', 'Search, filter and correct every payment'],
-  cards: ['Cards', 'What you spent, what you owe and when it is due'],
-  rec: ['Recurring', 'Bills, subscriptions and income that repeat'],
-  inv: ['Investments', 'What you own and what it is worth'],
-  ana: ['Analytics', 'Where your money goes, and what is changing'],
-  vault: ['Vault', 'Card and ID numbers, kept masked'],
-  up: ['Data and imports', 'Add statements, and check that every number is complete']
+  overview: ['Overview', 'What came in, went out and is left'],
+  bal: ['Accounts', 'What you have and owe'],
+  tx: ['Transactions', 'Every payment, searchable'],
+  cards: ['Cards', 'Spent, owed and due'],
+  rec: ['Recurring', 'Bills and income that repeat'],
+  inv: ['Investments', 'What you own and its worth'],
+  ana: ['Analytics', 'Where it goes and what changes'],
+  vault: ['Vault', 'Card and ID numbers, masked'],
+  up: ['Data and imports', 'Add statements, check the numbers']
 };
 /* the data check, for the whole family, worked out once per change */
 const HEALTH = memo(() => {
@@ -134,6 +134,19 @@ const unsortedN = memo(() =>
     .reduce((a, x) => a + x.n, 0)
 );
 const mustFix = () => HEALTH().filter(x => x.sev >= 2);
+/** Every period there is, in one list. A financial year is its own entry; a month or quarter further back shows as it is. */
+function periodOpts(rg) {
+  const o = (v, l, on) => `<option value="${v}" ${on ? 'selected' : ''}>${l}</option>`,
+    back = S.off > 0 && S.range !== 'fy',
+    y0 = fyStart(+rg.mx.slice(0, 4), +rg.mx.slice(5, 7));
+  return (
+    (back ? o('', esc(rg.label), true) : '') +
+    RANGES.filter(([k]) => k !== 'fy')
+      .map(([k, l]) => o(k, { m0: 'Latest month', all: l }[k] || 'Last ' + l, !back && S.range === k))
+      .join('') +
+    `<optgroup label="Financial years">${Array.from({ length: fyCount() }, (_, i) => o('fy|' + i, fyLabel(y0 - i), S.range === 'fy' && S.off === i)).join('')}</optgroup>`
+  );
+}
 function renderChrome() {
   const tb = $('#tabs'),
     mode = S.view === 'settings' ? 'set' : 'main';
@@ -206,25 +219,17 @@ function renderChrome() {
     $('#ptitle').innerHTML = h ? `<h1>${h[0]}</h1><span>${h[1]}</span>` : '<b class="pt">Settings</b>';
   }
   const rg = per ? getRange() : null,
-    more = !PMAIN.includes(S.range),
     canB = rg && S.range !== 'all' && rg.from > rg.mn;
   $('#bar').innerHTML =
     (who
       ? `<div class="mem" role="group" aria-label="Family member"><button class="pill" aria-pressed="${S.member === 'all'}" data-act="member" data-v="all">Everyone</button>${S.members.map(m => `<button class="pill" aria-pressed="${S.member === m.id}" data-act="member" data-v="${m.id}"><span class="dot" style="--c:${m.color}"></span>${esc(m.name)}</button>`).join('')}</div>`
       : '') +
     (rg
-      ? `<div class="grow"></div><div class="step"><button class="btn icon sm" data-act="pstep" data-v="1" aria-label="Earlier period" ${canB ? '' : 'disabled'}>${svg(ICON.left, 16)}</button><span class="stl"><b>${esc(rg.label)}</b><small>${fspan(rg.from < rg.mn && S.range === 'all' ? rg.mn : rg.from, rg.end)}</small></span><button class="btn icon sm" data-act="pstep" data-v="-1" aria-label="Later period" ${S.off > 0 && S.range !== 'all' ? '' : 'disabled'}>${svg(ICON.right, 16)}</button></div>
+      ? `<div class="grow"></div><div class="step"><button class="btn icon sm" data-act="pstep" data-v="1" aria-label="Earlier period" ${canB ? '' : 'disabled'}>${svg(ICON.left, 16)}</button><label class="stl"><span><b>${esc(rg.label)}</b><small>${fspan(rg.from < rg.mn && S.range === 'all' ? rg.mn : rg.from, rg.end)}</small></span>${svg(ICON.down, 14)}<select id="fysel" aria-label="Period">${periodOpts(rg)}</select></label><button class="btn icon sm" data-act="pstep" data-v="-1" aria-label="Later period" ${S.off > 0 && S.range !== 'all' ? '' : 'disabled'}>${svg(ICON.right, 16)}</button></div>
    <div class="pills" role="group" aria-label="Period">${RANGES.filter(([k]) => PMAIN.includes(k))
      .map(
        ([k, l]) => `<button class="pill" aria-pressed="${S.range === k}" data-act="range" data-v="${k}">${k === 'fy' ? 'FY' : l}</button>`
      )
-     .join('')}</div>
-   <select class="fysel ${more ? 'on' : ''}" id="fysel" aria-label="More periods"><option value="">More…</option>${RANGES.filter(
-     ([k]) => !PMAIN.includes(k)
-   )
-     .map(([k, l]) => `<option value="${k}" ${S.range === k ? 'selected' : ''}>${l}</option>`)
-     .join(
-       ''
-     )}${Array.from({ length: fyCount() }, (_, i) => `<option value="fy|${i}" ${S.range === 'fy' && S.off === i && i ? 'selected' : ''}>${fyLabel(fyStart(+rg.mx.slice(0, 4), +rg.mx.slice(5, 7)) - i)}</option>`).join('')}</select>`
+     .join('')}</div>`
       : '');
 }

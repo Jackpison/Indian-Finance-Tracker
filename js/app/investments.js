@@ -43,9 +43,7 @@ function inv() {
       .filter(h => h.maturity && h.maturity >= t0)
       .sort((a, b) => (a.maturity < b.maturity ? -1 : 1))
       .slice(0, 6);
-  const st = (l, v, d, c = '') =>
-      `<div class="card stat s3"><span class="sl">${l}</span><span class="sv num ${c}">${v}</span><span class="ss">${d}</span></div>`,
-    x100 = v => (I ? ((v / I) * 100).toFixed(1) + '%' : '—');
+  const x100 = v => (I ? ((v / I) * 100).toFixed(1) + '%' : '—');
   setTimeout(() => {
     const d = $('[data-donut]');
     if (d) {
@@ -53,20 +51,11 @@ function inv() {
       donut(d, byT, W || 1, d._d.center);
     }
   });
-  return `<div class="grid">${st('Worth now', tick(W), `<span>${plur(hs.length, 'holding')}</span>`)}${st('You put in', tick(I), `<span>across ${plur(byT.length, 'type')}</span>`)}${st('Gain', sgn(G), `<span class="chip ${G >= 0 ? 'good' : 'bad'}">${x100(G)}</span> <span>${ys && ys.rate != null ? `in all · <b class="${ys.rate >= 0 ? 'in' : 'out'}">${pct1(ys.rate)} a year</b> on the ${known.length === hs.length ? 'whole' : plur(known.length, 'one') + ' with a history'}` : 'total, not per year'}</span>`, G >= 0 ? 'in' : 'out')}${st('Can move with the market', W ? pc(risk, W) + '%' : '—', `<span>${pc(lock, W)}% is locked in until a set date</span>`)}
-   <section class="card s7"><div class="ch"><div><h2 class="h">What it is made of</h2><div class="cs">Share of the total and gain on each type</div></div></div><div class="split"><div class="donut" data-donut></div><div class="rows">${byT.map(([n, v, c, i]) => `<div class="lrow" data-seg="${esc(n)}"><span class="dot" style="--c:${c}"></span><span class="nm">${esc(n)}</span><span class="num">${compact(v)}</span><span class="pc">${pc(v, W)}%</span><span class="pc ${v - i >= 0 ? 'in' : 'out'}">${i && Math.abs(v - i) > 1 ? sgn(((v - i) / i) * 100, z => z.toFixed(0) + '%') : '—'}</span></div>`).join('')}</div></div></section>
-   <section class="card s5">${byM.length > 1 ? `<div class="ch"><div><h2 class="h">By person</h2></div></div><div class="rows">${byM.map(([n, v, c]) => `<div class="crow one"><span class="dot" style="--c:${c}"></span><span class="nm">${esc(n)}</span><span class="cbar" style="--c:${c}"><i style="width:${pc(v, W)}%"></i></span><span class="num">${compact(v)}</span></div>`).join('')}</div>` : ''}
-     <div class="ch"><div><h2 class="h">Next to mature</h2></div></div><div class="rows">${
-       up
-         .map(h => {
-           const n = daysBetween(t0, h.maturity);
-           return `<button class="lr lb" data-act="edithold" data-id="${h.id}"><span class="lm"><b class="ln">${esc(h.name)}</b><span class="lsub">${ownTag(h.m)} ${fd(h.maturity)} · ${n < 90 ? `in ${n} days` : n < 730 ? `in ${Math.round(n / 30)} months` : `in ${(n / 365).toFixed(1).replace('.0', '')} years`}</span></span><span class="num">${money(h.value)}</span></button>`;
-         })
-         .join('') || '<p class="muted">Nothing with a maturity date.</p>'
-     }</div></section>
+  return `<div class="grid">${statCard('Worth now', tick(W), plur(hs.length, 'holding'), 'cIncome')}${statCard('You put in', tick(I), `across ${plur(byT.length, 'type')}`, 'hPPF', '#E8B72E')}${statCard('Gain', sgn(G), `<span class="chip ${G >= 0 ? 'good' : 'bad'}">${x100(G)}</span> <span>${ys && ys.rate != null ? `in all · <b class="${ys.rate >= 0 ? 'in' : 'out'}">${pct1(ys.rate)} a year</b> on the ${known.length === hs.length ? 'whole' : plur(known.length, 'one') + ' with a history'}` : 'total, not per year'}</span>`, 'cInvest', G >= 0 ? 'var(--in)' : 'var(--out)', G >= 0 ? 'in' : 'out')}${statCard('Can move with the market', W ? pc(risk, W) + '%' : '—', `<span>${pc(lock, W)}% is locked in until a set date</span>`, 'hStocks', '#9B6BFF')}
+   <div class="s7 col"><section class="card"><div class="ch"><div><h2 class="h">What it is made of</h2><div class="cs">Share of the total and gain on each type</div></div></div><div class="split"><div class="donut" data-donut></div><div class="rows">${byT.map(([n, v, c, i]) => `<div class="lrow" data-seg="${esc(n)}">${holdTile(n, 'xs')}<span class="nm">${esc(n)}</span><span class="num">${compact(v)}</span><span class="pc">${pc(v, W)}%</span><span class="pc ${v - i >= 0 ? 'in' : 'out'}">${i && Math.abs(v - i) > 1 ? sgn(((v - i) / i) * 100, z => z.toFixed(0) + '%') : '—'}</span></div>`).join('')}</div></div></section>
    ${
      lim.length
-       ? `<section class="card s12"><div class="ch"><div><h2 class="h">Deposits this financial year</h2><div class="cs">${fyLabel(fy)}, against the yearly limit that earns a tax benefit</div></div></div><div class="lims">${lim
+       ? `<section class="card"><div class="ch"><div><h2 class="h">Deposits this financial year</h2><div class="cs">${fyLabel(fy)}, against the yearly limit that earns a tax benefit</div></div></div><div class="lims">${lim
            .map(h => {
              const l = LIMITS[h.type],
                p = Math.min(100, pc(h.fy, l));
@@ -74,7 +63,16 @@ function inv() {
            })
            .join('')}</div></section>`
        : ''
-   }
+   }</div>
+   <section class="card s5">${byM.length > 1 ? `<div class="ch"><div><h2 class="h">By person</h2></div></div><div class="rows">${byM.map(([n, v, c]) => `<div class="crow one fix"><span class="dot" style="--c:${c}"></span><span class="nm">${esc(n)}</span><span class="cbar" style="--c:${c}"><i style="width:${pc(v, W)}%"></i></span><span class="num">${compact(v)}</span></div>`).join('')}</div>` : ''}
+     <div class="ch${byM.length > 1 ? ' nxt' : ''}"><div><h2 class="h">Next to mature</h2></div></div><div class="rows">${
+       up
+         .map(h => {
+           const n = daysBetween(t0, h.maturity);
+           return `<button class="lr lb" data-act="edithold" data-id="${h.id}">${holdTile(h.type)}<span class="lm"><b class="ln">${esc(h.name)}</b><span class="lsub">${ownTag(h.m)} ${fd(h.maturity)} · ${n < 90 ? `in ${n} days` : n < 730 ? `in ${Math.round(n / 30)} months` : `in ${(n / 365).toFixed(1).replace('.0', '')} years`}</span></span><span class="num">${money(h.value)}</span></button>`;
+         })
+         .join('') || '<p class="muted">Nothing with a maturity date.</p>'
+     }</div></section>
    <section class="card s12"><div class="ch"><div><h2 class="h">Holdings</h2><div class="cs">Largest first. Per year counts when each payment was made. It needs a fund statement, or the payments typed in.</div></div><button class="btn sm" data-act="addhold">+ Add investment</button></div><div class="scroll"><table class="tbl"><thead><tr><th>Name</th><th class="wide">Type</th><th class="wide">Owner</th><th class="r wide">You put in</th><th class="r">Worth now</th><th class="r wide">Gain</th><th class="r">Per year</th><th class="wide"></th></tr></thead><tbody>
    ${hs
      .slice()
@@ -82,7 +80,7 @@ function inv() {
      .map(h => {
        const g = h.value - h.invested,
          y = yrOf(h);
-       return `<tr><td><button class="nmb" data-act="holdinfo" data-id="${h.id}">${esc(h.name)}</button><small class="thin">${esc(h.type)} · ${esc(memOf(h.m).name)}</small></td><td class="wide"><span class="tg" style="--c:${HC[h.type] || '#999'}">${esc(h.type)}</span></td><td class="wide">${ownTag(h.m)}</td><td class="r num wide">${money2(h.invested)}</td><td class="r num">${money2(h.value)}${h.cu ? `<small>${money2(h.nat, h.cu)}</small>` : ''}${Math.abs(g) < 0.5 ? '' : `<small class="thin ${g >= 0 ? 'in' : 'out'}">${sgn(h.invested ? (g / h.invested) * 100 : 0, z => z.toFixed(1) + '%')}</small>`}</td><td class="r num wide ${Math.abs(g) < 0.5 ? 'faint' : g >= 0 ? 'in' : 'out'}">${Math.abs(g) < 0.5 ? '—' : sgn(h.invested ? (g / h.invested) * 100 : 0, z => z.toFixed(1) + '%')}</td><td class="r num ${!y || y.r == null ? 'faint' : y.r >= 0 ? 'in' : 'out'}">${y && y.r != null ? pct1(y.r) : '—'}${y && y.t ? `<small>${y.t}</small>` : ''}</td><td class="r wide"><button class="btn sm" data-act="edithold" data-id="${h.id}">Edit</button></td></tr>`;
+       return `<tr><td><button class="nmb" data-act="holdinfo" data-id="${h.id}">${holdTile(h.type, 'xs')}${esc(h.name)}</button><small class="thin">${esc(h.type)} · ${esc(memOf(h.m).name)}</small></td><td class="wide"><span class="tg" style="--c:${HC[h.type] || '#999'}">${esc(h.type)}</span></td><td class="wide">${ownTag(h.m)}</td><td class="r num wide">${money2(h.invested)}</td><td class="r num">${money2(h.value)}${h.cu ? `<small>${money2(h.nat, h.cu)}</small>` : ''}${Math.abs(g) < 0.5 ? '' : `<small class="thin ${g >= 0 ? 'in' : 'out'}">${sgn(h.invested ? (g / h.invested) * 100 : 0, z => z.toFixed(1) + '%')}</small>`}</td><td class="r num wide ${Math.abs(g) < 0.5 ? 'faint' : g >= 0 ? 'in' : 'out'}">${Math.abs(g) < 0.5 ? '—' : sgn(h.invested ? (g / h.invested) * 100 : 0, z => z.toFixed(1) + '%')}</td><td class="r num ${!y || y.r == null ? 'faint' : y.r >= 0 ? 'in' : 'out'}">${y && y.r != null ? pct1(y.r) : '—'}${y && y.t ? `<small>${y.t}</small>` : ''}</td><td class="r wide"><button class="btn sm" data-act="edithold" data-id="${h.id}">Edit</button></td></tr>`;
      })
      .join('')}</tbody></table></div></section></div>`;
 }

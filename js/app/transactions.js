@@ -91,7 +91,7 @@ function txRow(t, i) {
     pair = t.xf && S.tx.find(x => x !== t && x.xf === t.xf),
     src = t.src && S.uploads.find(u => u.id === t.src),
     f = (l, v) => `<div><small>${l}</small><p>${v}</p></div>`;
-  return `<div class="txr${op ? ' open' : ''}" id="t-${t.id}" style="--i:${Math.min(i, 14)}"><div class="tx" data-act="xrow" data-id="${t.id}" role="button" tabindex="0" aria-expanded="${op}"><span class="d">${fd(t.d)}</span><span class="ds"><b title="${esc(t.desc)}">${esc(t.desc)}</b><small>${esc(ac.name)} ${ownTag(t.m)}${t.nt ? ` <i class="ntx">${esc(t.nt)}</i>` : ''}</small></span>
+  return `<div class="txr${op ? ' open' : ''}" id="t-${t.id}" style="--i:${Math.min(i, 14)}"><div class="tx" data-act="xrow" data-id="${t.id}" role="button" tabindex="0" aria-expanded="${op}">${catTile(t.cat)}<span class="ds"><b title="${esc(t.desc)}">${esc(t.desc)}</b><small><span class="ph">${esc(ac.name)}</span><span class="ph">${ownTag(t.m)}</span><span class="ph cat">${esc(t.cat)}</span>${t.nt ? `<i class="ntx">${esc(t.nt)}</i>` : ''}</small></span><span class="ac">${esc(ac.name)}</span><span class="ow">${ownTag(t.m)}</span>
     <span class="c"><span class="tg" style="--c:${CC[t.cat] || '#999'}">${esc(t.cat)}</span></span><span class="a num ${t.amt > 0 ? 'in' : ''}">${txAmt(t)}${sub ? `<small>${sub}</small>` : ''}</span></div>
     <div class="txd"><div>${op ? txDetail(t, ac, pair, src, f) : ''}</div></div></div>`;
 }
@@ -138,7 +138,7 @@ function renderTxRows() {
     }
   let last = '';
   el.innerHTML =
-    `<div class="tx hd"><button data-act="sort" data-v="d">Date${arrow('d')}</button><span>Description</span><span>Category</span><button data-act="sort" data-v="a" class="r">Amount${arrow('a')}</button></div>` +
+    `<div class="tx hd"><button data-act="sort" data-v="d">Date${arrow('d')}</button><span class="ac">Account</span><span class="ow">Person</span><span class="c">Category</span><button data-act="sort" data-v="a" class="r">Amount${arrow('a')}</button></div>` +
     (rows
       .map((t, i) => {
         let h = '';

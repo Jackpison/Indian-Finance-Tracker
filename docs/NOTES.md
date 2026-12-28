@@ -44,12 +44,12 @@ loaded before it (functions may use all of them). `scripts/lint.js` checks the f
 
 | File | Holds |
 |---|---|
-| `icons` | the one icon set (Lucide); `svg(ICON.x, size)`, `data-ic="x"` in the page |
+| `icons` | the one icon set (Lucide, two tones); `svg(ICON.x, size)`, `data-ic="x"` in the page, `catTile(category)` and `holdTile(type)` |
 | `state` | `VERSION`, constants, the state `S` and its shape |
 | `store` | IndexedDB, encryption, checking data that comes in, saving, copies, passcode, recovery key |
 | `sync` | sync with `sync.php`, backup files and restoring them |
 | `vault`, `accounts`, `investments`, `recurring`, `transactions`, `tax`, `overview`, `analytics` | the pages |
-| `format`, `charts`, `shell` | numbers and periods, SVG charts, dialogs, menu and top bar |
+| `format`, `charts`, `shell` | numbers and periods, `statCard()`, SVG charts (scales come from `axis()`), dialogs, menu and top bar |
 | `check` | Data and imports: what is missing or doubtful |
 | `import`, `statements` | reading files, matching, the import dialogs |
 | `search` | the search box and plain-word queries |
@@ -72,6 +72,8 @@ loaded before it (functions may use all of them). `scripts/lint.js` checks the f
 - **One broken page does not take the app down:** `guarded()` draws a message with the menu still working.
 - `repairData()` runs on every load: canonical bank names, merges duplicate accounts and holdings (same bank + last 4 +
   owner + type), drops old statement-derived FDs superseded by a newer statement.
+- **Payee names** are `mkey(desc)`, and rules are stored under them. When `mkey` changes, `moveRules()` must carry the old names
+  over, or people lose their choices.
 - UI pattern: actions in object `A` (`data-act`), change handlers in `C` (`data-change`), `render()` rebuilds `#main`.
 - Amounts are stored to the paisa. Transactions and account rows show `.00`; Overview keeps whole rupees.
 - `memo(fn)` caches per data revision (`S._rv`); anything that changes data must go through `save()`.
@@ -124,8 +126,8 @@ loaded before it (functions may use all of them). `scripts/lint.js` checks the f
   writes `index.html` and `version.json` last, and puts the old files back if anything fails. Files it does not manage are
   skipped, app files a release no longer has are removed, and it replaces itself from the verified ZIP. It never touches
   `update.config.php` or `data/`. Requests that come from another site are refused.
-- **Release names:** the ZIP is `wealth-ledger-vX.zip`, and the same file is attached as `portfolio-vX.zip` because updaters before
-  0.11 look for that name. Keep both until no such site is left.
+- **Release names:** the ZIP is `wealth-ledger-vX.zip`. Up to 0.11.0 it was also attached as `portfolio-vX.zip`. A site whose `update.php` is
+  from before 0.11 only knows that name, so it needs the new `update.php` (from the ZIP) once.
 - **Offline copy** (`sw.js`): the page and all files with its `?v=` are stored together; if one cannot be loaded the old set stays.
   The page comes from the network first and from the copy after four seconds without an answer.
 - **Recovery key:** 25 random characters, shown once on creating or changing the passcode (and from Settings). It

@@ -231,7 +231,7 @@ function rulesPart() {
         (R.slice(0, 200)
           .map(
             ([k, c]) =>
-              `<div class="srow"><span class="dot" style="--c:${CC[c] || '#999'}"></span><div class="st"><b>${esc(pretty(k.replace('+', '')))}</b><span>${k.endsWith('+') ? 'money in' : 'money out'} · ${plur(cn[k] || 0, 'payment')}</span></div><div class="sc"><select data-change="rulec" data-k="${esc(k)}" aria-label="Category for ${esc(k)}">${catOpts(c)}</select><button class="btn icon sm" data-act="ruledel" data-v="${esc(k)}" aria-label="Forget ${esc(k)}">${svg(ICON.x, 14)}</button></div></div>`
+              `<div class="srow">${catTile(c)}<div class="st"><b>${esc(pretty(k.replace('+', '')))}</b><span>${k.endsWith('+') ? 'money in' : 'money out'} · ${plur(cn[k] || 0, 'payment')}</span></div><div class="sc"><select data-change="rulec" data-k="${esc(k)}" aria-label="Category for ${esc(k)}">${catOpts(c)}</select><button class="btn icon sm" data-act="ruledel" data-v="${esc(k)}" aria-label="Forget ${esc(k)}">${svg(ICON.x, 14)}</button></div></div>`
           )
           .join('') ||
           row(

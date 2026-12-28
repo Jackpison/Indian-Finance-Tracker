@@ -255,6 +255,7 @@ function applyState(j) {
   if (S.pf.start && !S._pfd && S.view === 'overview') S.view = S.pf.start;
   S._pfd = 1;
   repairData();
+  E.moveRules(S.rules, S.tx);
   for (let v = S.v + 1; v <= DATA_V; v++) if (MIGRATE[v]) MIGRATE[v]();
   S.v = DATA_V;
   regular();

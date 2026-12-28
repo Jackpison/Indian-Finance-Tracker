@@ -127,17 +127,42 @@
   function mkey(d) {
     let k = MK.get(d);
     if (k !== undefined) return k;
-    const w = String(d)
-        .toUpperCase()
-        .replace(/[^A-Z& ]+/g, ' ')
-        .split(/\s+/)
-        .filter(x => x.length > 1 && !STOP.has(x)),
-      u = w.filter((x, i) => x !== w[i - 1]);
-    k = (u[0] && u[0].length >= 5 ? u[0] : u.slice(0, 2).join(' ')) || String(d).toUpperCase().slice(0, 12);
+    k = nameKey(d, true);
     if (MK.size > 300000) MK.clear();
     MK.set(d, k);
     return k;
   }
+  /* masked: leave out the X's of a masked account number (XXXX1234 AXB), which are not a name. Up to 0.11.0 they were kept. */
+  function nameKey(d, masked) {
+    const w = String(d)
+        .toUpperCase()
+        .replace(/[^A-Z& ]+/g, ' ')
+        .split(/\s+/)
+        .map(x => (masked ? x.replace(/^X{2,}/, '') : x))
+        .filter(x => x.length > 1 && !STOP.has(x)),
+      u = w.filter((x, i) => x !== w[i - 1]);
+    return (u[0] && u[0].length >= 5 ? u[0] : u.slice(0, 2).join(' ')) || String(d).toUpperCase().slice(0, 12);
+  }
+  /** Moves the choices made under the old payee names to the new ones. Returns how many moved. */
+  function moveRules(rules, txs) {
+    const gone = new Set();
+    for (const t of txs) {
+      if (!/XX/i.test(t.desc)) continue;
+      const a = nameKey(t.desc, false),
+        b = mkey(t.desc);
+      if (a === b) continue;
+      for (const s of ['', '+'])
+        if (rules[a + s]) {
+          rules[b + s] = rules[b + s] || rules[a + s];
+          gone.add(a + s);
+        }
+    }
+    for (const k of gone) delete rules[k];
+    return gone.size;
+  }
+  /** Lines of a statement that are not payments: balances carried over and totals. */
+  const NOTPAY =
+    /^\W*((opening|closing) (balance|bal\b)|(balance )?(b\/f|c\/f)\b|(brought|carried) forward|(grand |sub ?|page )?total(s?\W*$| (amount|debits?|credits?|withdrawals?|deposits?|balance)\b))/i;
   /* Your own choices. Money in and money out are remembered apart: the friend you pay rent to is not a refund when they pay you. */
   const ruleKey = (desc, amt) => mkey(desc) + (amt > 0 ? '+' : '');
   function categorize(desc, amt, rules) {
@@ -538,6 +563,12 @@
         if (g.length) add({ k: 'gap', sev: 3, a: a.id, months: g });
       }
     }
+    /* payments to or from someone in the family: usually money that only changed hands at home */
+    const first = new Set((S.members || []).map(m => m.name.trim().split(/\s+/)[0].toUpperCase()).filter(n => n.length > 2)),
+      isFam = t =>
+        (t.cat === RECV || t.cat === 'Other') && !(S.rules || {})[ruleKey(t.desc, t.amt)] && first.has(mkey(t.desc).split(' ')[0]),
+      fam = S.tx.filter(t => mine(t.m) && isFam(t));
+    if (fam.length) add({ k: 'family', sev: 2, n: fam.length, v: sum(fam), keys: [...new Set(fam.map(t => ruleKey(t.desc, t.amt)))] });
     const rec = S.tx.filter(t => t.cat === RECV && mine(t.m) && !(S.rules || {})[ruleKey(t.desc, t.amt)]);
     if (rec.length) add({ k: 'recv', sev: 2, n: rec.length, v: sum(rec) });
     const oth = S.tx.filter(t => t.cat === 'Other' && mine(t.m) && !(S.rules || {})[ruleKey(t.desc, t.amt)]);
@@ -1214,6 +1245,8 @@
     categorize,
     ruleKey,
     mkey,
+    moveRules,
+    NOTPAY,
     regularPayers,
     flows,
     period,

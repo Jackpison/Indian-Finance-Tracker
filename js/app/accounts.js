@@ -10,20 +10,18 @@ function nwChart(el) {
     return;
   }
   const W = Math.max(300, el.clientWidth),
-    H = W > 400 ? 380 : 240,
+    H = W > 400 ? Math.max(300, el.clientHeight) : 240,
     m = { l: 56, r: 12, t: 12, b: 28 },
     hi = Math.max(...s.map(x => x.v + (x.iv || 0)), 1),
     lo = Math.min(0, ...s.map(x => x.v)),
-    ymax = nice(hi),
-    ymin = lo < 0 ? -nice(-lo) : 0,
+    ax = axis(lo, hi),
+    ymax = ax.max,
+    ymin = ax.min,
     x = i => m.l + (i * (W - m.l - m.r)) / (N - 1),
     y = v => m.t + (H - m.t - m.b) * (1 - (v - ymin) / (ymax - ymin)),
     id = 'nw' + uid();
   let o = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bank balance by month"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--in)" stop-opacity=".28"/><stop offset="1" stop-color="var(--in)" stop-opacity="0"/></linearGradient></defs>`;
-  for (let i = 0; i <= 4; i++) {
-    const v = ymin + ((ymax - ymin) * i) / 4;
-    o += `<line class="grid-l" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${compact(v)}</text>`;
-  }
+  o += gridY(ax.ticks, y, m.l, W - m.r);
   const P = s.map((e, i) => [x(i), y(e.v)]);
   o += `<path d="M${P[0][0]},${y(0)}L${P[0].join()}${mono(P)}L${P[N - 1][0]},${y(0)}Z" fill="url(#${id})"/><path d="M${P[0].join()}${mono(P)}" fill="none" stroke="var(--in)" stroke-width="2.4" stroke-linecap="round"/>`;
   const Q = s.map((e, i) => (e.iv == null ? null : [x(i), y(e.v + e.iv)])).filter(Boolean);
@@ -56,6 +54,8 @@ const COV = {
   late: ['Not imported yet', 'after the last statement'],
   none: ['Before the first record', '']
 };
+const covLegend = () =>
+  `<div class="legend covl">${['ok', 'data', 'quiet', 'gap', 'late'].map(k => `<span><i class="cv ${k}"></i>${COV[k][0]}</span>`).join('')}</div>`;
 const covStrip = (a, ks) =>
   `<span class="cov" role="img" aria-label="Statement coverage">${E.coverage(a, TXA().get(a.id) || [], S.uploads, ks)
     .map(
@@ -76,26 +76,24 @@ function balView() {
     t0 = today(),
     fds = S.hold.filter(h => inMember(h) && h.type === 'FD / RD').sort((a, b) => ((a.maturity || '9') < (b.maturity || '9') ? -1 : 1)),
     ks = covKeys(12);
-  const stat = (l, v, sub, cls = '') =>
-    `<div class="card stat s3"><span class="sl">${l}</span><span class="sv num ${cls}">${v}</span><span class="ss"><span>${sub}</span></span></div>`;
   const row = a => {
     const b = curBal(a),
       c = acur(a),
       old = a.balAsOf && daysBetween(a.balAsOf, t0) > 45;
-    return `<div class="lr acr"><button class="lm" data-act="acctx" data-id="${a.id}" title="Show its transactions"><span class="ln">${esc(a.name)}${c !== S.cur ? ` <span class="tg">${c}</span>` : ''}${a.closed ? ' <span class="tg">Closed</span>' : old ? ' <span class="tg warn">Old balance</span>' : ''}</span><span class="lsub">${ownTag(a.member)}${a.no ? ` ••${esc(a.no)} ·` : ''} ${a.balAsOf ? `as of ${fd(a.balAsOf)}` : 'no balance yet'}</span></button>${covStrip(a, ks)}<div class="lv">${b == null ? '' : `<span class="num ${b < 0 ? 'out' : ''}">${money2(b, c)}${c !== S.cur ? `<small>${rate(c) == null ? 'no rate yet' : '≈ ' + money(toHome(b, c))}</small>` : ''}</span>`}<button class="btn sm" data-act="setbal" data-id="${a.id}">${b == null ? 'Set balance' : 'Edit'}</button></div></div>`;
+    return `<div class="lr acr">${itile(ICON[a.type === 'card' ? 'cards' : 'bal'], memOf(a.member).color)}<button class="lm" data-act="acctx" data-id="${a.id}" title="Show its transactions"><span class="ln">${esc(a.name)}${c !== S.cur ? ` <span class="tg">${c}</span>` : ''}${a.closed ? ' <span class="tg">Closed</span>' : old ? ' <span class="tg warn">Old balance</span>' : ''}</span><span class="lsub">${ownTag(a.member)}${a.no ? ` ••${esc(a.no)} ·` : ''} ${a.balAsOf ? `as of ${fd(a.balAsOf)}` : 'no balance yet'}</span></button>${covStrip(a, ks)}<div class="lv">${b == null ? '' : `<span class="num ${b < 0 ? 'out' : ''}">${money2(b, c)}${c !== S.cur ? `<small>${rate(c) == null ? 'no rate yet' : '≈ ' + money(toHome(b, c))}</small>` : ''}</span>`}<button class="btn sm" data-act="setbal" data-id="${a.id}">${b == null ? 'Set balance' : 'Edit'}</button></div></div>`;
   };
   chart('ch-nw', nwChart);
-  return `<div class="grid">${stat('Net worth', money(nw.total), plur(nw.known, 'account') + ' with a balance')}${stat('Bank balance', money(nw.cash), nw.unknown ? `${plur(nw.unknown, 'account')} without a balance` : 'across your accounts')}${stat('Investments', money(nw.inv), plur(S.hold.filter(inMember).length, 'holding'))}${stat('Owed on cards', money(Math.abs(nw.due)), nw.due ? 'still to pay' : 'none recorded', nw.due ? 'out' : '')}
+  return `<div class="grid">${statCard('Net worth', money(nw.total), plur(nw.known, 'account') + ' with a balance', 'cIncome', 'var(--accent)')}${statCard('Bank balance', money(nw.cash), nw.unknown ? `${plur(nw.unknown, 'account')} without a balance` : 'across your accounts', 'bal', 'var(--in)')}${statCard('Investments', money(nw.inv), plur(S.hold.filter(inMember).length, 'holding'), 'inv', '#9B6BFF')}${statCard('Owed on cards', money(Math.abs(nw.due)), nw.due ? 'still to pay' : 'none recorded', 'cards', '#F2994A', nw.due ? 'out' : '')}
    <section class="card s6"><div class="ch"><div><h2 class="h">Money over time</h2><div class="cs">Worked out backwards from your statements. Investments join in from the month you started tracking them.</div></div><span class="legend"><span><i class="in"></i>In the bank</span><span><i class="acc"></i>With investments</span></span></div><div id="ch-nw" class="chart"></div></section>
    <section class="card s6">${balMatrix()}</section>
-   <section class="card s12"><div class="ch"><div><h2 class="h">Bank accounts</h2><div class="cs">Closing balance of the latest statement plus anything after it. The squares are the last ${ks.length} months: <i class="cv ok"></i> adds up <i class="cv data"></i> has payments <i class="cv quiet"></i> nothing happened <i class="cv gap"></i> missing <i class="cv late"></i> not imported yet</div></div><button class="btn sm" data-act="acctnew">+ Add account or card</button></div>${bank.map(row).join('') || '<p class="muted">Import a bank statement to add accounts.</p>'}</section>
+   <section class="card s12"><div class="ch"><div><h2 class="h">Bank accounts</h2><div class="cs">Closing balance of the latest statement plus anything after it. The squares are the last ${ks.length} months.</div></div><button class="btn sm" data-act="acctnew">+ Add account or card</button></div>${covLegend()}${bank.map(row).join('') || '<p class="muted">Import a bank statement to add accounts.</p>'}</section>
    ${cs.length ? `<section class="card s12"><div class="ch"><div><h2 class="h">Credit cards</h2><div class="cs">What you owe on each card</div></div><button class="btn sm link" data-act="view" data-v="cards">Open Cards</button></div>${cs.map(row).join('')}</section>` : ''}
    <section class="card s12"><div class="ch"><div><h2 class="h">Fixed deposits</h2><div class="cs">${fds.length ? `${fds.length} on record · ${money2(fds.reduce((x, h) => x + toHome(h.value, h.cur || S.cur), 0))} in total` : 'None found in your statements'}</div></div><button class="btn sm link" data-act="view" data-v="inv">Open Investments</button></div>
     ${fds
       .map(h => {
         const dl = h.maturity ? daysBetween(t0, h.maturity) : null,
           past = dl != null && dl < 0;
-        return `<div class="lr"><div class="lm"><span class="ln">${esc(h.name)} ${h.rate ? `<span class="tg ok">${h.rate}%</span>` : ''}${past ? ' <span class="tg warn">Past maturity</span>' : ''}</span><span class="lsub">${ownTag(h.m)} ${h.maturity ? `Matures ${fd(h.maturity)}${past ? ', still counted in your net worth' : ` · in ${dl} days`}` : 'No maturity date'}</span></div><div class="lv"><span class="num">${money2(h.value, h.cur)}</span>${past ? `<button class="btn sm" data-act="fdpaid" data-id="${h.id}">It was paid out</button>` : ''}<button class="btn sm" data-act="edithold" data-id="${h.id}">Edit</button></div></div>`;
+        return `<div class="lr acr">${holdTile(h.type)}<div class="lm"><span class="ln">${esc(h.name)} ${h.rate ? `<span class="tg ok">${h.rate}%</span>` : ''}${past ? ' <span class="tg warn">Past maturity</span>' : ''}</span><span class="lsub">${ownTag(h.m)} ${h.maturity ? `Matures ${fd(h.maturity)}${past ? ', still counted in your net worth' : ` · in ${dl} days`}` : 'No maturity date'}</span></div><div class="lv"><span class="num">${money2(h.value, h.cur)}</span>${past ? `<button class="btn sm" data-act="fdpaid" data-id="${h.id}">It was paid out</button>` : ''}<button class="btn sm" data-act="edithold" data-id="${h.id}">Edit</button></div></div>`;
       })
       .join('')}</section>
   </div>`;
@@ -273,9 +271,7 @@ function cards() {
     lt = lim.reduce((a, x) => a + x.lim, 0),
     lu = lim.reduce((a, x) => a + x.owed, 0),
     nd = L.filter(x => x.due).sort((a, b) => a.due.n - b.due.n)[0];
-  const st = (l, v, d) =>
-    `<div class="card stat s3"><span class="sl">${l}</span><span class="sv num">${v}</span><span class="ss">${d}</span></div>`;
-  return `<div class="grid">${st('Spent on cards', money(T), rg ? delta(T, Tp, false, rg) : '')}${st('Owed now', money(ow), `<span>${plur(L.filter(x => x.owed != null).length, 'card')} with a balance</span>`)}${st('Limit used', lt ? pc(lu, lt) + '%' : '—', `<span>${lt ? `${compact(lu)} of ${compact(lt)}. Under 30% is good for your credit score` : 'Add limits to see this'}</span>`)}${st('Next payment', nd ? fd(nd.due.d, false) : '—', `<span>${nd ? esc(nd.c.name) + ' · ' + dueTxt(nd.due.n) : 'Set a due day on a card'}</span>`)}
+  return `<div class="grid">${statCard('Spent on cards', money(T), rg ? delta(T, Tp, false, rg) : '', 'cShopping', 'var(--out)')}${statCard('Owed now', money(ow), `<span>${plur(L.filter(x => x.owed != null).length, 'card')} with a balance</span>`, 'cards', '#F2994A')}${statCard('Limit used', lt ? pc(lu, lt) + '%' : '—', `<span>${lt ? `${compact(lu)} of ${compact(lt)}. Under 30% is good for your credit score` : 'Add limits to see this'}</span>`, 'cFees', '#9B6BFF')}${statCard('Next payment', nd ? fd(nd.due.d, false) : '—', `<span>${nd ? esc(nd.c.name) + ' · ' + dueTxt(nd.due.n) : 'Set a due day on a card'}</span>`, 'cal')}
    ${L.map(({ c, cur, prv, owed, lim, due }) => {
      const sp = sums(cur).sp,
        cats = byCat(cur).slice(0, 5),
@@ -285,7 +281,7 @@ function cards() {
      <div class="cnum"><div><span class="sl">Spent</span><b class="num">${money(sp)}</b>${rg ? `<span class="ss">${delta(sp, sums(prv).sp, false, rg)}</span>` : ''}</div><div><span class="sl">Owed now</span><b class="num">${owed == null ? '—' : money(owed)}</b>${owed == null ? '<span class="ss"><span>import a statement or set it</span></span>' : ''}</div></div>
      ${u != null ? `<div class="prog" style="--c:var(--${u > 70 ? 'out' : u > 30 ? 'warn' : 'in'})"><i style="width:${Math.min(100, u)}%"></i></div><p class="faint">${u}% of the ${compact(lim)} limit used</p>` : ''}
      <div class="duerow"><span>${due ? `Payment due ${fd(due.d, false)}${c.dueAmt && c.dueOn === due.d ? ` · ${money2(c.dueAmt, acur(c))}` : ''}` : 'No due day set'}</span>${due ? `<span class="tg ${due.n <= 5 ? 'warn' : ''}">${dueTxt(due.n)}</span>` : `<button class="btn sm link" data-act="setbal" data-id="${c.id}">Set it</button>`}</div>
-     <div class="rows">${cats.map(([n, v]) => `<button class="crow one" data-act="cardcat" data-id="${c.id}" data-v="${esc(n)}"><span class="dot" style="--c:${CC[n]}"></span><span class="nm">${esc(n)}</span><span class="cbar" style="--c:${CC[n]}"><i style="width:${(v / mx) * 100}%"></i></span><span class="num">${money(v)}</span></button>`).join('') || '<p class="muted">No spending in this period.</p>'}</div></section>`;
+     <div class="rows">${cats.map(([n, v]) => `<button class="crow one" data-act="cardcat" data-id="${c.id}" data-v="${esc(n)}">${catTile(n, 'xs')}<span class="nm">${esc(n)}</span><span class="cbar" style="--c:${CC[n]}"><i style="width:${(v / mx) * 100}%"></i></span><span class="num">${money(v)}</span></button>`).join('') || '<p class="muted">No spending in this period.</p>'}</div></section>`;
    }).join('')}</div>`;
 }
 const dueTxt = n => (n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days');

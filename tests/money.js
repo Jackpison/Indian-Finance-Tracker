@@ -146,7 +146,7 @@ const { launch, URL, ok, done, csv, loadDemo, sec, pickAcct } = require('./lib')
   );
   const inc = async () => {
       await tab('overview');
-      return +(await text('.stat:has-text("Income") .sv')).replace(/[^\d]/g, '');
+      return +(await text('.flw[data-v=inc] > .num')).replace(/[^\d]/g, '');
     },
     i0 = await inc();
   await p.setInputFiles('#file', f);
@@ -164,6 +164,44 @@ const { launch, URL, ok, done, csv, loadDemo, sec, pickAcct } = require('./lib')
   ok(!/QUIXOTE/.test(await text('#main')) && (await inc()) === i0 + 7500, 'one answer moves both payments into income');
   await sec(p, 'money');
   ok(/Quixote/i.test(await text('.setp')), 'and the answer is listed in Settings, where it can be changed');
+
+  console.log('Money inside the family, periods and axes');
+  await tab('overview');
+  await p.evaluate(() => {
+    const t = S.tx.filter(t => t.amt < 0 && t.cat === 'Shopping').slice(0, 2);
+    t.forEach(x => ((x.desc = 'UPI-MEERA TEST-XX1234'), (x.cat = 'Other')));
+    save();
+    render();
+  });
+  await p.click('[data-act=famdlg]');
+  await p.click('[data-act=famgo]');
+  await W(300);
+  ok(
+    !(await p.$('[data-act=famdlg]')) && (await p.evaluate(() => S.rules.MEERA)) === 'Transfers',
+    'payments to a family member become transfers'
+  );
+  await p.click('#toast [data-act=undo]');
+  await W(300);
+  ok(!!(await p.$('[data-act=famdlg]')), 'and Undo brings the question back');
+  await p.selectOption('#fysel', 'fy|0');
+  ok(/^FY 2026/.test(await text('.stl b')), 'a financial year can be picked from the period list');
+  await p.click('[data-act=pstep][data-v="1"]').catch(() => {});
+  await p.selectOption('#fysel', '3m');
+  ok(/Last 3 months/.test(await text('.stl b')), 'and so can a number of months');
+  const ax = await p.evaluate(() =>
+    [
+      [0, 97e3],
+      [0, 1.23e5],
+      [-4e4, 2.1e5],
+      [-900, 6e5],
+      [0, 0]
+    ].map(([l, h]) => axis(l, h))
+  );
+  const round = a => /^[125]$/.test(String(+(a.ticks[1] - a.ticks[0]).toPrecision(3)).replace(/[0.]/g, ''));
+  ok(
+    ax.every(a => a.ticks.length >= 2 && a.ticks.length <= 8 && round(a)) && ax[3].ticks[0] === 0 && ax[2].min < 0 && ax[1].max >= 1.23e5,
+    'chart axes use round steps'
+  );
 
   console.log('Take an import back out');
   await tab('bal');
@@ -204,7 +242,7 @@ const { launch, URL, ok, done, csv, loadDemo, sec, pickAcct } = require('./lib')
   ok((await rows()).length > 0, 'and open their payments');
   await tab('overview');
   ok(
-    /stop on 22 Nov 2026/.test(await text('.hero')) && /Not compared, statements missing/.test(await text('#main')),
+    /stop on 22 Nov 2026/.test(await text('.hero')) && /nothing is compared until/.test(await text('.flows + .fnote')),
     'payments typed in today do not make older statements look like a drop in spending'
   );
   await done(h);

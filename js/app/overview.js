@@ -46,6 +46,11 @@ function after() {
   drawCharts();
   if (waiting.length) takeWaiting();
   if (S.view === 'tx') renderTxRows();
+  /* a chosen tab that lies past the edge of a phone comes into view */
+  for (const e of document.querySelectorAll('.tabs2 .on, .mem [aria-pressed=true]')) {
+    const p = e.parentElement;
+    if (p.scrollWidth > p.clientWidth) p.scrollLeft = e.offsetLeft - p.offsetLeft - (p.clientWidth - e.offsetWidth) / 2;
+  }
   if (S.view === 'settings' && S.sq) filterSettings();
   a11yFix(m);
   if (S._mig) {
@@ -181,23 +186,68 @@ function verdict(c, p, rg, cats, pm) {
   else if (cats[0]) s.push(`The biggest cost is ${cats[0][0]} at ${money(cats[0][1])}, ${pc(cats[0][1], c.sp)}% of spending.`);
   return { w, head, body: s.join(' '), rate };
 }
-/** Where every rupee went: one line per flow, so the headline numbers can be checked. */
-function flowTable(c, rg) {
-  const L = [
-    ['Income', c.inc, c.nInc, 'Salary, interest, dividends and people who pay you every month', 'inc', 'in'],
-    ['Spent', -c.sp, c.nSp, c.refund ? `After ${money(c.refund)} of refunds` : 'Everything in a spending category', 'sp', 'out'],
-    [
-      'Invested',
-      -c.inv,
-      c.nInv,
-      c.inv >= 0 ? 'Put into funds, deposits, PPF and so on' : 'More came back from investments than you put in',
-      'inv',
-      ''
-    ],
-    ['Received, not explained', c.recv, c.nRecv, 'Not counted as income until you sort it', 'recv', ''],
-    ['Moved between your accounts', null, c.nMoved, `${money(c.moved)} of transfers and card bills. Neither income nor spending`, 'mv', '']
-  ];
-  return `<details class="how" ${(S._how ?? innerWidth >= 1200) ? 'open' : ''}><summary data-act="how">How these numbers are worked out</summary><div class="flows">${L.map(([l, v, n, d, k, cl]) => `<button class="flw" data-act="flow" data-v="${k}" ${n ? '' : 'disabled'}><span><b>${l}</b><small>${d}</small></span><span class="faint">${plur(n, 'payment')}</span><span class="num ${cl}">${v == null ? 'not counted' : (v < 0 ? '−' : '') + money(Math.abs(v))}</span></button>`).join('')}</div><p class="faint">Dates: ${fspan(rg.from < rg.mn ? rg.mn : rg.from, rg.end)}.${rg.partial ? ` ${rg.late ? `${lateTxt(rg.late)}, so nothing is compared until newer statements are in.` : `Your data ends on ${fd(rg.mx)}, so this period is compared with the same days before it (${prevTxt(rg)}), not with a whole one.`}` : ''}</p></details>`;
+/** Where every rupee went: one line per flow with its trend and change, so the headline can be checked. */
+function flowTable(c, p, rg, ser) {
+  const chg = (a, b, good) => {
+    if (!rg.prevOk || !b) return '';
+    const d = ((a - b) / Math.abs(b)) * 100;
+    if (Math.abs(d) < 0.5) return '<span class="chip">same</span>';
+    return `<span class="chip ${d > 0 === good ? 'good' : 'bad'}" title="${money(Math.abs(a - b))} ${a > b ? 'more' : 'less'} than ${prevTxt(rg)}">${d > 0 ? '▲' : '▼'} ${Math.abs(d) > 999 ? compact(Math.abs(a - b)) : Math.abs(d).toFixed(0) + '%'}</span>`;
+  };
+  const neg = v => (v < 0 ? '−' : '') + money(Math.abs(v)),
+    L = [
+      [
+        'inc',
+        'Income',
+        c.nInc,
+        'Salary, interest, dividends and regular payers',
+        neg(c.inc),
+        chg(c.inc, p.inc, true),
+        'cIncome',
+        'var(--in)'
+      ],
+      [
+        'sp',
+        'Spent',
+        c.nSp,
+        c.refund ? `After ${money(c.refund)} of refunds` : 'Everything in a spending category',
+        neg(c.sp),
+        chg(c.sp, p.sp, false),
+        'cShopping',
+        'var(--out)'
+      ],
+      [
+        'inv',
+        'Invested',
+        c.nInv,
+        c.inv >= 0 ? 'Funds, deposits, PPF and so on' : 'More came back than you put in',
+        neg(c.inv),
+        c.inv < 0 ? '' : chg(c.inv, p.inv, true),
+        'cInvest',
+        'var(--accent)'
+      ],
+      [
+        'recv',
+        'Received, not explained',
+        c.nRecv,
+        'Not income until you sort it',
+        neg(c.recv),
+        c.nRecv ? '<span class="chip warn">to sort</span>' : '',
+        'cRecv',
+        'var(--warn)'
+      ],
+      [
+        'mv',
+        'Moved between accounts',
+        c.nMoved,
+        'Transfers and card bills',
+        money(c.moved),
+        '<span class="chip">not counted</span>',
+        'cMove',
+        'var(--faint)'
+      ]
+    ];
+  return `<div class="flows">${L.map(([k, l, n, d, v, x, ic, col]) => `<button class="flw" data-act="flow" data-v="${k}" ${n ? '' : 'disabled'}>${itile(ICON[ic], col)}<span class="lm"><b>${l}</b><small>${plur(n, 'payment')} · ${d}</small></span><span class="fsp">${ser[k] ? spark(lastMonths(6).map(ser[k]), col) : ''}</span><span class="fch">${x}</span><b class="num">${v}</b></button>`).join('')}</div><p class="faint fnote">${rg.prevOk ? `Changes are against ${prevTxt(rg)}${rg.partial ? ', the same number of days, because your data ends on ' + fd(rg.mx) : ''}.` : rg.late ? `${lateTxt(rg.late)}, so nothing is compared until newer statements are in.` : ''}${lastMonths(6).length > 1 ? ' The small lines are the last 6 months.' : ''}</p>`;
 }
 function splitBar(c) {
   const inv = Math.max(0, c.inv),
@@ -219,7 +269,7 @@ const lastMonths = n => {
 };
 function overview() {
   const rg = getRange();
-  if (!rg) return onboard() + (S.hold.length || S.accts.length ? `<div class="grid">${nwCard()}</div>` : '');
+  if (!rg) return onboard() + (S.hold.length || S.accts.length ? `<div class="grid"><div class="s4 col">${nwCard()}</div></div>` : '');
   const all = base(),
     cur = within(all, rg.from, rg.end),
     prv = rg.prevOk ? within(all, rg.pf, rg.pt) : [],
@@ -228,11 +278,9 @@ function overview() {
     cats = byCat(cur),
     pm = Object.fromEntries(byCat(prv)),
     ms = MS(),
-    l6 = lastMonths(6),
     V = verdict(c, p, rg, cats, pm);
-  const tile = (l, v, cl, d, ser, col, k) =>
-    `<button class="card stat s3" data-act="flow" data-v="${k}"><span class="sl">${l}</span><span class="sv num ${cl}">${v}</span><span class="ss">${d}</span><span class="sp6">${spark(ser, col)}<small>last ${ser.length} months</small></span></button>`;
-  const ser = f => l6.map(k => (ms[k] ? f(ms[k]) : 0));
+  const at = f => k => (ms[k] ? f(ms[k]) : 0),
+    ser = { inc: at(x => x.inc), sp: at(x => x.sp), inv: at(x => Math.max(0, x.inv)), recv: at(x => x.recv) };
   const cmx = Math.max(1, ...cats.slice(0, 7).map(x => Math.max(x[1], pm[x[0]] || 0)));
   const mems = S.members
       .map(m => {
@@ -245,7 +293,7 @@ function overview() {
   const big = cur
       .filter(t => t.amt < 0 && !NONSPEND.has(t.cat))
       .sort((a, b) => a.amt - b.amt)
-      .slice(0, 6),
+      .slice(0, 8),
     up = upcoming().slice(0, 6),
     sprs = E.sprees(all, rg.from, rg.end).slice(0, 3);
   const mpay = () =>
@@ -253,66 +301,39 @@ function overview() {
       .slice(0, mems.length > 1 && S.member === 'all' ? 4 : 6)
       .map(
         m =>
-          `<button class="lr lb" data-act="payee" data-v="${esc(m.k)}"><span class="lm"><b class="ln">${esc(pretty(m.k))}</b><span class="lsub">${plur(m.n, 'payment')} · ${esc(m.cat)}</span></span><span class="num">${money(m.sum)}</span></button>`
+          `<button class="lr lb" data-act="payee" data-v="${esc(m.k)}">${catTile(m.cat)}<span class="lm"><b class="ln">${esc(pretty(m.k))}</b><span class="lsub">${plur(m.n, 'payment')} · ${esc(m.cat)}</span></span><span class="num">${money(m.sum)}</span></button>`
       )
       .join('') || '<p class="muted">Nothing yet.</p>';
+  const nextCard = `<section class="card nextc"><div class="ch"><div><h2 class="h">${up.length ? 'Coming up' : 'Spending sprees'}</h2><div class="cs">${up.length ? `About ${compact(upcoming().reduce((a, x) => a + x.amt, 0))} expected in the 30 days after your data ends` : 'Days far above your normal spending'}</div></div><button class="btn sm link" data-act="${up.length ? 'view' : 'anaopen'}" data-v="${up.length ? 'rec' : 'spree'}">More</button></div><div class="rows">${
+    up.length
+      ? up
+          .slice(0, 4)
+          .map(
+            x =>
+              `<button class="lr lb" data-act="payee" data-v="${esc(x.k)}">${catTile(x.cat)}<span class="lm"><b class="ln">${esc(pretty(x.k))}</b><span class="lsub">around ${fd(x.next, false)} · ${x.cad.toLowerCase()}</span></span><span class="num">${money(x.amt)}</span></button>`
+          )
+          .join('')
+      : sprs.map(spreeRow).join('') || '<p class="muted">None in this period.</p>'
+  }</div>${up.length && sprs[0] ? `<button class="spnote" data-act="anaopen" data-v="spree">${svg(ICON.flame, 16)}<span>${sprs.length > 1 ? plur(sprs.length, 'spending spree') : 'A spending spree'}: ${compact(sprs.reduce((a, x) => a + x.over, 0))} above usual</span></button>` : ''}</section>`;
   chart('cash', el => cashChart(el, buckets(rg, cur)));
   return (
     onboard() +
     `<div class="grid">
-   <section class="card s8 hero"><div class="hrow"><span class="word ${V.w[1]}">${V.w[0]}</span><span class="faint">${rg.late ? 'Statements up to ' + fd(rg.late.d) : rg.partial ? 'Data up to ' + fd(rg.mx) : fspan(rg.from < rg.mn ? rg.mn : rg.from, rg.end)}</span></div><h2>${V.head}</h2><p>${esc(V.body)}</p>${splitBar(c)}${flowTable(c, rg)}</section>
-   ${nwCard()}
-   ${tile(
-     'Income',
-     money(c.inc),
-     '',
-     delta(c.inc, p.inc, true, rg),
-     ser(x => x.inc),
-     'var(--in)',
-     'inc'
-   )}
-   ${tile(
-     'Spent',
-     money(c.sp),
-     '',
-     delta(c.sp, p.sp, false, rg),
-     ser(x => x.sp),
-     'var(--out)',
-     'sp'
-   )}
-   ${tile(
-     'Invested',
-     (c.inv < 0 ? '−' : '') + money(Math.abs(c.inv)),
-     '',
-     c.inv < 0 ? '<span>more came back than you put in</span>' : delta(c.inv, p.inv, true, rg),
-     ser(x => Math.max(0, x.inv)),
-     'var(--accent)',
-     'inv'
-   )}
-   ${tile(
-     'Received, not explained',
-     money(c.recv),
-     '',
-     c.nRecv ? `<span class="chip warn">${plur(c.nRecv, 'payment')}</span> <span>not in income yet</span>` : '<span>Nothing waiting</span>',
-     ser(x => x.recv),
-     'var(--warn)',
-     'recv'
-   )}
+   <div class="s8 col ov"><section class="card hero"><div class="hrow"><span class="word ${V.w[1]}">${V.w[0]}</span><span class="faint">${rg.late ? 'Statements up to ' + fd(rg.late.d) : rg.partial ? 'Data up to ' + fd(rg.mx) : fspan(rg.from < rg.mn ? rg.mn : rg.from, rg.end)}</span></div><h2>${V.head}</h2><p>${esc(V.body)}</p>${splitBar(c)}${flowTable(c, p, rg, ser)}</section>
    ${attentionCards()}
-   <section class="card s8"><div class="ch"><div><h2 class="h">Money in and out</h2><div class="cs">Click a bar to see its payments${rg.partial ? '. The last one is not finished yet' : ''}</div></div><span class="legend"><span><i class="in"></i>Income</span><span><i class="out"></i>Spent</span><span><i class="nl"></i>Kept</span></span></div><div id="cash" class="chart"></div></section>
-   <section class="card s4"><div class="ch"><div><h2 class="h">Where it went</h2><div class="cs">${rg.prevOk ? 'The thin mark is ' + prevTxt(rg) : 'Share of your spending'}</div></div><button class="btn sm link" data-act="anaopen" data-v="cats">More</button></div><div class="rows">${
+   <section class="card cashc"><div class="ch"><div><h2 class="h">Money in and out</h2><div class="cs">Click a bar to see its payments${rg.partial ? '. The last one is not finished yet' : ''}</div></div><span class="legend"><span><i class="in"></i>Income</span><span><i class="out"></i>Spent</span><span><i class="nl"></i>Kept</span></span></div><div id="cash" class="chart fill"></div></section></div>
+   <div class="s4 col ov">${nwCard()}${nextCard}<section class="card grow1 wherec"><div class="ch"><div><h2 class="h">Where it went</h2><div class="cs">${rg.prevOk ? 'The thin mark is ' + prevTxt(rg) : 'Share of your spending'}</div></div><button class="btn sm link" data-act="anaopen" data-v="cats">More</button></div><div class="rows">${
      cats
        .slice(0, 7)
        .map(([n, v]) => {
          const q = pm[n] || 0,
            d = v - q;
-         return `<button class="crow" data-act="cat" data-v="${esc(n)}"><span class="dot" style="--c:${CC[n]}"></span><span class="nm">${esc(n)}</span><span class="num">${money(v)}</span><span class="cbar" style="--c:${CC[n]}"><i style="width:${(v / cmx) * 100}%"></i>${rg.prevOk && q ? `<u style="left:${(q / cmx) * 100}%"></u>` : ''}</span><small>${pc(v, c.sp)}% of spending${rg.prevOk ? ` · ${Math.abs(d) < 1 ? 'same as before' : sgn(d, compact)}` : ''}</small></button>`;
+         return `<button class="crow" data-act="cat" data-v="${esc(n)}">${catTile(n)}<span class="nm">${esc(n)}</span><span class="num">${money(v)}</span><span class="cbar" style="--c:${CC[n]}"><i style="width:${(v / cmx) * 100}%"></i>${rg.prevOk && q ? `<u style="left:${(q / cmx) * 100}%"></u>` : ''}</span><small>${share(v, c.sp)} of spending${rg.prevOk ? ` · ${Math.abs(d) < 1 ? 'same as before' : sgn(d, compact)}` : ''}</small></button>`;
        })
        .join('') || '<p class="muted">No spending in this period.</p>'
-   }</div></section>
-   ${mems.length > 1 && S.member === 'all' ? `<section class="card s4"><div class="ch"><div><h2 class="h">By person</h2><div class="cs">Who spent what</div></div><button class="btn sm link" data-act="anaopen" data-v="people">More</button></div><div class="rows">${mems.map(({ m, f, cat }) => `<button class="crow" data-act="member" data-v="${m.id}"><span class="dot" style="--c:${m.color}"></span><span class="nm">${esc(m.name)}</span><span class="num">${money(f.sp)}</span><span class="cbar" style="--c:${m.color}"><i style="width:${(f.sp / mx) * 100}%"></i></span><small>${cat ? `most on ${esc(cat[0])}` : ''}${f.inc > 0 ? ` · earned ${compact(f.inc)}` : ''}</small></button>`).join('')}</div><h2 class="h h3b">Who you paid most</h2><div class="rows">${mpay()}</div></section>` : `<section class="card s4"><div class="ch"><div><h2 class="h">Who you paid most</h2><div class="cs">All payments to the same payee together</div></div></div><div class="rows">${mpay()}</div></section>`}
-   <section class="card s4"><div class="ch"><div><h2 class="h">Largest payments</h2><div class="cs">In this period</div></div></div><div class="rows">${big.map(t => `<button class="lr lb" data-act="txopen" data-id="${t.id}"><span class="lm"><b class="ln">${esc(pretty(mkey(t.desc)))}</b><span class="lsub">${fd(t.d, false)} · ${esc(t.cat)} · ${esc(memOf(t.m).name)}</span></span><span class="num">${money(-t.amt)}</span></button>`).join('') || '<p class="muted">Nothing yet.</p>'}</div></section>
-   <section class="card s4"><div class="ch"><div><h2 class="h">${up.length ? 'Coming up' : 'Spending sprees'}</h2><div class="cs">${up.length ? `About ${compact(upcoming().reduce((a, x) => a + x.amt, 0))} expected in the 30 days after your data ends` : 'Days far above your normal spending'}</div></div><button class="btn sm link" data-act="${up.length ? 'view' : 'anaopen'}" data-v="${up.length ? 'rec' : 'spree'}">More</button></div><div class="rows">${up.length ? up.map(x => `<button class="lr lb" data-act="payee" data-v="${esc(x.k)}"><span class="lm"><b class="ln">${esc(pretty(x.k))}</b><span class="lsub">around ${fd(x.next, false)} · ${x.cad.toLowerCase()}</span></span><span class="num">${money(x.amt)}</span></button>`).join('') : sprs.map(spreeRow).join('') || '<p class="muted">None in this period.</p>'}</div>${up.length && sprs[0] ? `<button class="spnote" data-act="anaopen" data-v="spree">${svg(ICON.flame, 16)}<span>${sprs.length > 1 ? plur(sprs.length, 'spending spree') : 'A spending spree'}: ${compact(sprs.reduce((a, x) => a + x.over, 0))} above usual</span></button>` : ''}</section>
+   }</div></section></div>
+   ${mems.length > 1 && S.member === 'all' ? `<section class="card s6"><div class="ch"><div><h2 class="h">By person</h2><div class="cs">Who spent what</div></div><button class="btn sm link" data-act="anaopen" data-v="people">More</button></div><div class="rows">${mems.map(({ m, f, cat }) => `<button class="crow" data-act="member" data-v="${m.id}"><span class="dot" style="--c:${m.color}"></span><span class="nm">${esc(m.name)}</span><span class="num">${money(f.sp)}</span><span class="cbar" style="--c:${m.color}"><i style="width:${(f.sp / mx) * 100}%"></i></span><small>${cat ? `most on ${esc(cat[0])}` : ''}${f.inc > 0 ? ` · earned ${compact(f.inc)}` : ''}</small></button>`).join('')}</div><h2 class="h h3b">Who you paid most</h2><div class="rows">${mpay()}</div></section>` : `<section class="card s6"><div class="ch"><div><h2 class="h">Who you paid most</h2><div class="cs">All payments to the same payee together</div></div></div><div class="rows">${mpay()}</div></section>`}
+   <section class="card s6"><div class="ch"><div><h2 class="h">Largest payments</h2><div class="cs">In this period</div></div></div><div class="rows">${big.map(t => `<button class="lr lb" data-act="txopen" data-id="${t.id}">${catTile(t.cat)}<span class="lm"><b class="ln">${esc(pretty(mkey(t.desc)))}</b><span class="lsub">${fd(t.d, false)} · ${esc(t.cat)} · ${esc(memOf(t.m).name)}</span></span><span class="num">${money(-t.amt)}</span></button>`).join('') || '<p class="muted">Nothing yet.</p>'}</div></section>
   </div>`
   );
 }
@@ -323,7 +344,7 @@ function nwCard() {
     ser = nwSeries(12),
     v = ser.map(x => x.c),
     gross = nw.cash + nw.inv || 1;
-  return `<section class="card s4 nw"><div class="ch"><div><h2 class="h">Net worth</h2><div class="cs">What you have, less what you owe on cards</div></div><button class="btn sm link" data-act="view" data-v="bal">Open</button></div><div class="big num">${money(nw.total)}</div>
+  return `<section class="card nw"><div class="ch"><div><h2 class="h">Net worth</h2><div class="cs">What you have, less what you owe on cards</div></div><button class="btn sm link" data-act="view" data-v="bal">Open</button></div><div class="big num">${money(nw.total)}</div>
    <div class="split3" role="img" aria-label="Bank ${money(nw.cash)}, investments ${money(nw.inv)}"><i class="in" style="width:${(Math.max(0, nw.cash) / gross) * 100}%"></i><i class="acc" style="width:${(nw.inv / gross) * 100}%"></i></div>
    <div class="nwl"><div><i class="in"></i>In the bank<b class="num">${money(nw.cash)}</b></div><div><i class="acc"></i>Investments<b class="num">${money(nw.inv)}</b></div>${nw.due ? `<div><i class="out"></i>Owed on cards<b class="num">−${money(Math.abs(nw.due))}</b></div>` : ''}</div>
    ${

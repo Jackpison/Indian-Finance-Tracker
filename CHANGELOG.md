@@ -7,7 +7,21 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ## [0.11.1] - 2026-12-28
 ### Added
 - **A licence.** Wealth Ledger is free software under the GPL-3.0. The licence is in the project, the ZIP and the desktop app.
+- **Money inside the family.** Payments to or from someone with a family member's name are pointed out. Tick the real ones and they stop counting as spending or income.
+- **Recurring, the next 30 days:** what is expected and on which day.
+### Changed
+- **Icons:** two tones, and one for every category and kind of investment, in lists, tables and cards.
+- **Overview:** income, spent, invested, received and moved are shown once, each with its trend and change, instead of twice. The cards fill both columns without gaps.
+- **Period:** one button opens every period there is. On phones it takes one row instead of two.
+- **Transactions:** one line per payment on a computer, with account and person in their own columns, and two lines on a phone.
+- **Investments, Analytics and Accounts:** no blank areas, chart scales with round steps, and columns that hold nothing are left out.
+- **Phones:** the page name is at the top, the chosen tab is always in view, and wide tables show that they continue.
+- **Release files** only carry the name Wealth Ledger. A site whose `update.php` is from before 0.11 needs the new one from the ZIP once.
 ### Fixed
+- Masked account numbers (XX1234) were read as part of a payee's name. The choices you made for those payees move along.
+- Lines such as "Closing balance" or "Total" in a sheet or PDF are no longer read as payments.
+- PPF, EMI, HPCL and other short names keep their capitals.
+- Shares below one percent are no longer shown as 0%.
 - Opening Add payment, the search box or a password question moves the cursor at once instead of a moment later, so fast typing cannot end up in the wrong field.
 
 ## [0.11.0] - 2026-12-28

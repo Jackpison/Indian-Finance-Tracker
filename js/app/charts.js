@@ -2,12 +2,28 @@
 'use strict';
 
 /* ---------- charts ---------- */
-function nice(v) {
-  if (v <= 0) return 1;
-  const p = Math.pow(10, Math.floor(Math.log10(v))),
-    f = v / p;
-  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+/** Round steps for an axis from lo to hi: four to six lines, the last one just above the largest value. */
+function axis(lo, hi, n = 5) {
+  lo = Math.min(0, lo);
+  hi = Math.max(0, hi);
+  if (hi - lo <= 0) hi = 1;
+  const raw = (hi - lo) / n,
+    p = Math.pow(10, Math.floor(Math.log10(raw))),
+    q = raw / p,
+    step = (q <= 1.01 ? 1 : q <= 2.02 ? 2 : q <= 5.05 ? 5 : 10) * p,
+    dip = lo < 0 && -lo < step * 0.25, // a small dip below zero gets room, not a line of its own
+    a = dip ? 0 : Math.floor(lo / step + 1e-9),
+    b = Math.ceil(hi / step - 1e-9);
+  return { min: dip ? lo : a * step, max: b * step, ticks: Array.from({ length: b - a + 1 }, (_, i) => (a + i) * step) };
 }
+/** The lines of an axis with their labels. */
+const gridY = (ticks, y, x0, x1, say = compact) =>
+  ticks
+    .map(
+      v =>
+        `<line class="grid-l${v === 0 ? ' z' : ''}" x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}"/><text x="${x0 - 8}" y="${y(v) + 4}" text-anchor="end">${say(v)}</text>`
+    )
+    .join('');
 function spark(v, col, w = 110, h = 34) {
   if (v.length < 2) return '<span></span>';
   const mx = Math.max(...v),
@@ -20,20 +36,18 @@ function spark(v, col, w = 110, h = 34) {
 }
 function cashChart(el, B) {
   const W = Math.max(300, el.clientWidth),
-    H = W > 560 ? 400 : 240,
+    H = W > 560 ? Math.max(300, el.clientHeight) : 240,
     m = { l: 50, r: 8, t: 12, b: 28 };
   const mx = Math.max(1, ...B.map(b => Math.max(b.inc, b.sp))),
     mnv = Math.min(0, ...B.map(b => b.net));
-  const ymax = nice(mx),
-    ymin = mnv < 0 ? -nice(-mnv) : 0;
+  const ax = axis(mnv, mx),
+    ymax = ax.max,
+    ymin = ax.min;
   const y = v => m.t + (H - m.t - m.b) * (1 - (v - ymin) / (ymax - ymin));
   const band = (W - m.l - m.r) / B.length,
-    bw = Math.min(22, band * 0.26);
+    bw = Math.min(40, band * 0.26);
   let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Income versus spending by period">`;
-  for (let i = 0; i <= 4; i++) {
-    const v = ymin + ((ymax - ymin) * i) / 4;
-    s += `<line class="grid-l" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${compact(v)}</text>`;
-  }
+  s += gridY(ax.ticks, y, m.l, W - m.r);
   const step = Math.ceil(B.length / Math.max(1, Math.floor((W - m.l) / 58)));
   let pts = [];
   B.forEach((b, i) => {

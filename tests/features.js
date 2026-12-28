@@ -280,7 +280,7 @@ const { launch, URL, ROOT, ok, done, csv, loadDemo, sec, pickAcct } = require('.
     'the account moved to the chosen owner'
   );
   await p.click('#tabs [data-v=tx]');
-  await p.click('.bar .pill:has-text("All time")');
+  await p.selectOption('#fysel', 'all');
   await p.waitForTimeout(300);
   if (await p.$('[data-act=fclear]')) await p.click('[data-act=fclear]');
   await p.waitForTimeout(500);
@@ -402,7 +402,7 @@ const { launch, URL, ROOT, ok, done, csv, loadDemo, sec, pickAcct } = require('.
   await p.click('[data-act=mwgo]');
   await p.waitForTimeout(600);
   await p.click('#tabs [data-v=tx]');
-  await p.click('.bar .pill:has-text("All time")');
+  await p.selectOption('#fysel', 'all');
   await p.waitForTimeout(400);
   const txt = await p.textContent('#txrows');
   ok(/RAVI CAFE/.test(txt) && !/ASHA PHARMACY|NEW SHOP|OLD SHOP/.test(txt), "only Asha's transactions were deleted, Ravi's remain");

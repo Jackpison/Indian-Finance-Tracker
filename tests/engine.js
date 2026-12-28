@@ -477,4 +477,51 @@ console.log('The tax year');
   );
   eq([t.cap, t.paid.v], [62000, 5000], 'the shared limit and the income tax paid');
 }
+console.log('Names of payees');
+eq(E.mkey('IMPS/609512345678/XX1234/AXB'), 'AXB', 'the X of a masked account number is not a name');
+eq(E.mkey('UPI-SWIGGY-XXQZFI'), 'SWIGGY', 'and does not hide the real one');
+{
+  const r = { 'XX AXB': 'Housing', SWIGGY: 'Dining' };
+  E.moveRules(r, [{ desc: 'IMPS XX1234 AXB' }, { desc: 'UPI-SWIGGY' }]);
+  eq(r, { SWIGGY: 'Dining', AXB: 'Housing' }, 'a choice made under the old name moves to the new one');
+  eq(E.moveRules(r, [{ desc: 'IMPS XX1234 AXB' }]), 0, 'only once');
+}
+console.log('Lines that are not payments');
+eq(
+  ['Closing Balance', 'OPENING BALANCE', 'B/F', 'Brought forward', 'Grand Total', 'Total withdrawals', '** Closing Bal'].filter(
+    x => !E.NOTPAY.test(x)
+  ),
+  [],
+  'balances and totals are recognised'
+);
+eq(
+  ['TOTAL ENERGIES PUMP', 'FD CLOSING PROCEEDS', 'NEW BALANCE STUDIO', 'UPI-CLOSING SHIFT CAFE'].filter(x => E.NOTPAY.test(x)),
+  [],
+  'shops and deposits with similar names are kept'
+);
+console.log('Money inside the family');
+{
+  const t = (desc, amt, cat) => ({ d: '2026-11-0' + Math.abs(amt), desc, amt, cat, m: 'a', acct: 'x', id: desc + amt });
+  const st = {
+    tx: [
+      t('UPI-TESTA ROY', -5, 'Other'),
+      t('UPI-TESTA ROY', 4, E.RECV),
+      t('UPI-TESTARAMA STORES', -3, 'Other'),
+      t('UPI-TESTA ROY', -2, 'Dining')
+    ],
+    accts: [{ id: 'x', type: 'bank', name: 'X', member: 'a', bal: 1, balAsOf: '2026-11-20' }],
+    hold: [],
+    uploads: [],
+    members: [{ id: 'a', name: 'Testa Roy' }],
+    rules: {}
+  };
+  const f = E.health(st, '2026-11-20', 'all').find(x => x.k === 'family');
+  eq([f.n, f.v, f.keys], [2, 9, ['TESTA', 'TESTA+']], 'payments in a family name that nothing explains are pointed out, others are not');
+  st.rules = { TESTA: 'Transfers', 'TESTA+': 'Transfers' };
+  eq(
+    E.health(st, '2026-11-20', 'all').some(x => x.k === 'family'),
+    false,
+    'and not again once you have answered'
+  );
+}
 process.exit(fails ? 1 : 0);

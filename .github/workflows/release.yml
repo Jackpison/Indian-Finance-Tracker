@@ -48,14 +48,10 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
 
-      # The updaters in sites up to 0.10 look for the ZIP under its old name, so it is attached under both.
       - name: Build ZIP
         env:
           V: ${{ steps.ver.outputs.version }}
-        run: |
-          ./scripts/make-zip.sh "wealth-ledger-v$V.zip"
-          cp "wealth-ledger-v$V.zip" "portfolio-v$V.zip"
-          sha256sum "portfolio-v$V.zip" > "portfolio-v$V.zip.sha256"
+        run: ./scripts/make-zip.sh "wealth-ledger-v$V.zip"
 
       - name: Write release notes (changelog + install + checksum)
         env:
@@ -78,9 +74,8 @@ jobs:
             echo "- **From the app:** Settings, Updates and help, Update now."
             echo "- **cPanel / any host:** download \`wealth-ledger-v$V.zip\`, upload it to your site folder and extract over the old files. Your data lives in the browser and is not touched."
             echo "- **Desktop** (added a few minutes after the release): \`-windows-setup.exe\` or \`-windows-portable.exe\`, \`-mac-arm64.dmg\` (Apple silicon) or \`-mac-x64.dmg\`, \`-linux.AppImage\` or \`-linux.deb\`. They are not code signed, so Windows and macOS ask you to confirm once."
-            echo "- **portfolio-v$V.zip** is the same file under its old name, for updaters from before 0.11."
             echo "- **Phone, tablet or browser:** open your site and choose Install app (Settings, General)."
-            echo "- **Automatic:** FTPS deploys and the one-click \`update.php\` are described in the [README](https://github.com/$REPO#releases-and-updates)."
+            echo "- **Automatic:** FTPS deploys and the one-click \`update.php\` are described in the [README](https://github.com/$REPO#updating)."
             echo
             echo "## Verify the download"
             echo
@@ -94,8 +89,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.ver.outputs.version }}
         run: |
-          cp deploy/php/update.php update.php
-          FILES="wealth-ledger-$TAG.zip wealth-ledger-$TAG.zip.sha256 portfolio-$TAG.zip portfolio-$TAG.zip.sha256 update.php"
+          FILES="wealth-ledger-$TAG.zip wealth-ledger-$TAG.zip.sha256"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" $FILES --clobber
             gh release edit "$TAG" --title "Wealth Ledger $TAG" --notes-file notes.md --latest

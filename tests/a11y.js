@@ -43,7 +43,7 @@ const LIST = process.argv.includes('--list'),
     for (const v of ['overview', 'bal', 'tx', 'cards', 'rec', 'inv', 'ana', 'vault', 'up']) {
       await p.click('#tabs [data-v=' + v + ']');
       await p.waitForTimeout(500);
-      if (v === 'tx') await p.click('.bar .pill:has-text("All time")').catch(() => {});
+      if (v === 'tx') await p.selectOption('#fysel', 'all').catch(() => {});
       await scan(v);
     }
     for (const s of ['general', 'family', 'money', 'backup', 'data', 'updates', 'security']) {

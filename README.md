@@ -168,8 +168,6 @@ server/   sync.php  update.php  data/ (encrypted copy)  backup/ (before each upd
 
 On a first install `sync.php` and `update.php` sit next to `index.html`. The first update, or **Tidy up** in Settings, Updates and help, moves them into `server/`.
 
-`portfolio-vX.Y.Z.zip` in the releases is the same ZIP under the app's old name, for sites that update from a version before 0.11.
-
 </details>
 
 ## Privacy and security

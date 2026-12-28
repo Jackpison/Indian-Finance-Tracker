@@ -113,7 +113,7 @@ const { launch, URL, ROOT, ok, done, csv, gate, PASS, pickAcct } = require('./li
     'equal opposite amounts in two accounts are matched (' + (await p.textContent('#toast')) + ')'
   );
   await p.click('#tabs [data-v=tx]');
-  await p.click('.bar .pill:has-text("All time")');
+  await p.selectOption('#fysel', 'all');
   await p.fill('#q', 'ZZQ');
   await p.waitForTimeout(500);
   ok((await catOf('WIDGETCO')) === 'Transfers' && (await catOf('INWARD')) === 'Transfers', 'both sides are categorised as Transfers');
@@ -194,7 +194,7 @@ const { launch, URL, ROOT, ok, done, csv, gate, PASS, pickAcct } = require('./li
     ok(dt < 1500, `${v} renders in ${dt} ms`);
   }
   await p.click('#tabs [data-v=ana]');
-  await p.click('[data-act=range][data-v=all]');
+  await p.selectOption('#fysel', 'all');
   for (const sub of ['trends', 'cats', 'spree', 'patterns', 'years']) {
     await p.click('#tabs [data-v=ana]');
     t0 = Date.now();

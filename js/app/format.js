@@ -217,3 +217,9 @@ function buckets(rg, a) {
     }
   return out;
 }
+
+/** One number with its name, what it means, and an icon. d: text, or its own markup. */
+const statCard = (l, v, d, ic, c = 'var(--accent)', cls = '') =>
+  `<div class="card stat s3">${ic ? itile(ICON[ic], c) : ''}<span class="sl">${l}</span><span class="sv num ${cls}">${v}</span><span class="ss">${d && d[0] !== '<' ? `<span>${d}</span>` : d || ''}</span></div>`;
+/** A share in words: small ones are not nothing. */
+const share = (a, b) => (a > 0 && a / b < 0.01 ? 'under 1' : pc(a, b)) + '%';
