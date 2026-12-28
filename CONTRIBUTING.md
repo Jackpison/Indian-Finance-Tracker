@@ -15,10 +15,11 @@ This is a small, private-use project that is open to read. Fixes and ideas are w
 ```bash
 python3 -m http.server           # then open http://localhost:8000
 npm install && npx playwright install chromium
-npm test                         # parser, e2e, features, updater, sync, recovery, install
+npm run check                    # unknown names, unused code, formatting
+npm test                         # every test file, several at a time (some need php)
 ```
 
 ## Releasing
 `scripts/bump.sh X.Y.Z`, add a `## [X.Y.Z]` section to `CHANGELOG.md`, run `npm test`, commit, push to `main`, then tag
-`vX.Y.Z` in GitHub. The release workflow builds `portfolio-vX.Y.Z.zip` and publishes `update.php` next to it.
+`vX.Y.Z` in GitHub. The release workflow builds `wealth-ledger-vX.Y.Z.zip` and publishes `update.php` next to it.
 See `docs/NOTES.md` for how things are built and why.

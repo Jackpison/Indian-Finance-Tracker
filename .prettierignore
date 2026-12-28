@@ -1,0 +1,4 @@
+desktop/app
+desktop/dist
+vendor
+node_modules

@@ -1,6 +1,10 @@
 .DS_Store
 *.log
 node_modules/
-portfolio.zip
-portfolio-v*.zip*
+*.zip
+*.zip.sha256
+update.php
+!deploy/php/update.php
+desktop/app/
+desktop/dist/
 handoff/

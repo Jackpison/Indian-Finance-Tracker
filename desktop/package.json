@@ -1,12 +1,12 @@
 {
-  "name": "portfolio-desktop",
-  "productName": "Portfolio",
-  "version": "0.10.0",
+  "name": "wealth-ledger-desktop",
+  "productName": "Wealth Ledger",
+  "version": "0.11.0",
   "private": true,
-  "description": "Portfolio: a private money dashboard for Indian families, as a desktop app",
+  "description": "Wealth Ledger: a private money dashboard for the whole family, as a desktop app",
   "author": {
-    "name": "Portfolio",
-    "email": "noreply@users.noreply.github.com"
+    "name": "Jackpison",
+    "email": "31643236+Jackpison@users.noreply.github.com"
   },
   "license": "MIT",
   "main": "main.js",
@@ -21,8 +21,8 @@
   },
   "build": {
     "appId": "io.github.jackpison.portfolio",
-    "productName": "Portfolio",
-    "copyright": "Portfolio",
+    "productName": "Wealth Ledger",
+    "copyright": "Copyright © Jackpison",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -35,7 +35,7 @@
       "build/icon.png",
       "app/**/*"
     ],
-    "artifactName": "Portfolio-${version}-${os}-${arch}.${ext}",
+    "artifactName": "wealth-ledger-v${version}-${os}-${arch}.${ext}",
     "win": {
       "target": [
         {
@@ -55,10 +55,10 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "Portfolio-${version}-Setup.${ext}"
+      "artifactName": "wealth-ledger-v${version}-windows-setup.${ext}"
     },
     "portable": {
-      "artifactName": "Portfolio-${version}-Portable.${ext}"
+      "artifactName": "wealth-ledger-v${version}-windows-portable.${ext}"
     },
     "mac": {
       "target": [
@@ -71,7 +71,8 @@
         }
       ],
       "category": "public.app-category.finance",
-      "identity": null
+      "identity": null,
+      "artifactName": "wealth-ledger-v${version}-mac-${arch}.${ext}"
     },
     "linux": {
       "target": [
@@ -79,10 +80,24 @@
         "deb"
       ],
       "category": "Office",
-      "maintainer": "Portfolio",
-      "syncDesktopName": true
-    }
+      "maintainer": "Jackpison <31643236+Jackpison@users.noreply.github.com>",
+      "syncDesktopName": true,
+      "artifactName": "wealth-ledger-v${version}-linux.${ext}",
+      "executableName": "wealth-ledger"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true,
+      "resetAdHocDarwinSignature": true
+    },
+    "publish": null
   },
-  "homepage": "https://github.com/Jackpison/Indian-Finance-Tracker",
-  "desktopName": "portfolio.desktop"
+  "homepage": "https://github.com/Jackpison/Wealth-Ledger",
+  "desktopName": "wealth-ledger.desktop",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jackpison/Wealth-Ledger.git"
+  }
 }

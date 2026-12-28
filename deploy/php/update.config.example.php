@@ -3,5 +3,5 @@
 // Generate a token with:  openssl rand -hex 24
 return [
     'token' => 'CHANGE-ME-to-a-long-random-string',
-    'repo'  => 'Jackpison/Indian-Finance-Tracker',
+    'repo'  => 'Jackpison/Wealth-Ledger',
 ];

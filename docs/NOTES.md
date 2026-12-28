@@ -19,32 +19,57 @@ on facts instead of guesses. Newest findings first in each section. No real pers
 
 ```
 index.html           shell (CSP meta, manifest, skip link, passcode gate and lock overlays)
-js/app.js            the whole app, one IIFE
+js/app/*.js          the app, one file per area (map below)
 js/engine.js         the rules about money, no DOM (UMD, window.PFCore), tested by tests/engine.js
 js/statement.js      PDF statement parser (UMD, window.PFStmt): banks, NPS
 js/theme.js          sets the theme before first paint
 css/app.css          one design system: tokens, shell, controls, cards, page parts, phones (no later overrides)
-sw.js                offline shell (network first)
+sw.js                offline copy: the page and its files are kept as one set
 vendor/              pdf.js, SheetJS, fonts
 deploy/hosting/      .htaccess, nginx, Caddy, Docker, Netlify, Vercel
 deploy/php/          sync.php (encrypted sync), update.php (one-click updater), update.config.example.php (legacy)
 desktop/             Electron wrapper (main.js, preload.js, serve.js, prepare.js); builds in release.yml
-scripts/             bump.sh (version everywhere), make-zip.sh (release ZIP)
-tests/               Playwright tests, lib.js helpers, demo-data.js (fictional family)
+scripts/             bump.sh (version everywhere), make-zip.sh (release ZIP), make-icons.js, lint.js, check-versions.sh, check-source.sh
+tests/               run.js runs them all; lib.js helpers, demo-data.js (fictional family), speed.js (benchmark, not in npm test)
 samples/             fictional statements
 docs/                this file, README screenshots
 handoff/             local only (gitignored): Tracker-Handoff-vN.md for starting a new chat
 ```
+
+### The files in js/app/
+
+Plain scripts that share one scope, loaded in the order `index.html` gives. Not modules, because the app must also open from
+disk (`file://`). So a top-level name exists once in the whole folder, and code that runs while a file loads may only use files
+loaded before it (functions may use all of them). `scripts/lint.js` checks the folder as if it were one file.
+
+| File | Holds |
+|---|---|
+| `icons` | the one icon set (Lucide); `svg(ICON.x, size)`, `data-ic="x"` in the page |
+| `state` | `VERSION`, constants, the state `S` and its shape |
+| `store` | IndexedDB, encryption, checking data that comes in, saving, copies, passcode, recovery key |
+| `sync` | sync with `sync.php`, backup files and restoring them |
+| `vault`, `accounts`, `investments`, `recurring`, `transactions`, `tax`, `overview`, `analytics` | the pages |
+| `format`, `charts`, `shell` | numbers and periods, SVG charts, dialogs, menu and top bar |
+| `check` | Data and imports: what is missing or doubtful |
+| `import`, `statements` | reading files, matching, the import dialogs |
+| `search` | the search box and plain-word queries |
+| `settings`, `updates` | Settings and its Updates and help section |
+| `main` | actions `A`, change handlers `C`, events, start |
 
 ## Architecture
 
 - State `S`: `tx, hold, uploads, vault, members, accts, rules, cur, rates, hist, pf, order`. Stored in IndexedDB (`portfolio-db`,
   store `kv`), always encrypted with the passcode (AES-256-GCM, PBKDF2-SHA256 600k). The passcode is mandatory
   (10+ characters); the first-run `#gate` creates it. Data is per browser profile and per site address.
-- **Storage safety** (data loss was a real incident): records carry `ts` and `n`; never overwrite a record newer than
-  the one this tab read; the tab freezes with "Changed in another tab". Mirrors: `state.bak`, `state.prev`,
-  `state.day`. `navigator.storage.persist()` at boot, a banner when a save fails, a recovery dialog when the main
-  record is missing but a copy exists.
+- **Storage safety** (data loss was a real incident): `flush()` writes the new record and moves the older ones along
+  (`state.bak`, `state.prev`, `state.day`, `state.before`) in one transaction, so a crash leaves either the old set or the new one.
+  Records carry `ts` and `n`; a tab never overwrites a record newer than the one it read, it freezes with "Changed in another
+  tab". A new passcode re-encrypts, saves the lock settings and drops copies under the old key in that same transaction.
+- **Data that comes in** (a saved record, a backup, sync) goes through `readData()`: every field is checked, broken entries are
+  left out and counted. `DATA_V` is the format version and `MIGRATE` the steps up to it. Data from a newer version is
+  refused with a message instead of being saved back with parts missing, and keys this version does not know are kept.
+  To change the format: raise `DATA_V`, add one step to `MIGRATE`, teach `readData` the field, extend `tests/storage.js`.
+- **One broken page does not take the app down:** `guarded()` draws a message with the menu still working.
 - `repairData()` runs on every load: canonical bank names, merges duplicate accounts and holdings (same bank + last 4 +
   owner + type), drops old statement-derived FDs superseded by a newer statement.
 - UI pattern: actions in object `A` (`data-act`), change handlers in `C` (`data-change`), `render()` rebuilds `#main`.
@@ -80,7 +105,11 @@ handoff/             local only (gitignored): Tracker-Handoff-vN.md for starting
   ICICI statements were misread as SBI or Union Bank because of a landmark and a counterparty code. If nothing is
   found the import dialog marks the bank as unsure.
 - `canonBank` gives one spelling per bank, so "ICICI BANK" and "ICICI" merge.
-- The old internet-banking "DETAILED STATEMENT" layout is not parsed yet (needs a redacted sample).
+- `readTallHeader` reads headings printed over several lines and other banks' wording (built from public descriptions, not from
+  real files). Such a layout is trusted only if its own running balance adds up; otherwise the simple reader takes over.
+- **Nothing may be dropped in silence.** Lines that look like a payment but fit no column are counted (`check.missed`), shown in
+  the dialog, and keep the file from counting as complete (`proven`). A sample once lost nine of ten rows without a word.
+- `parseCAS` reads CAMS/KFintech fund statements: folios, schemes, units and every purchase, which `xirr` needs.
 - A newer statement's FD list replaces an older one; an older statement never overwrites newer data.
 
 ## Sync, updates and recovery
@@ -90,21 +119,27 @@ handoff/             local only (gitignored): Tracker-Handoff-vN.md for starting
   a revision. Pull, push with base revision (409 on conflict), 6 versions kept, 8 wrong tokens per 10 minutes per IP.
   Data files are PHP files that answer 404 (`<?php http_response_code(404); exit; ?>` first line), so they are safe
   even where `.htaccess` is ignored. Sync switches on by itself once there is data and the server is empty.
-- **Updater** (`deploy/php/update.php`): install is confirmed with the app passcode (token checked against sync's
-  stored hash, throttled). It downloads the release ZIP, checks SHA-256, backs up replaced files, skips files it does
-  not manage and never touches `update.config.php` or `sync-data/`. **The release ZIP must not contain the updater's
-  own files** (an older updater aborted on them); `update.php` ships as a separate release asset.
+- **Updater** (`deploy/php/update.php`): install, go back and tidy need the app passcode (its token is checked against sync's stored
+  hash; 8 wrong tries, then wait). It downloads the ZIP, checks SHA-256, saves the files it will replace (no backup, no install),
+  writes `index.html` and `version.json` last, and puts the old files back if anything fails. Files it does not manage are
+  skipped, app files a release no longer has are removed, and it replaces itself from the verified ZIP. It never touches
+  `update.config.php` or `data/`. Requests that come from another site are refused.
+- **Release names:** the ZIP is `wealth-ledger-vX.zip`, and the same file is attached as `portfolio-vX.zip` because updaters before
+  0.11 look for that name. Keep both until no such site is left.
+- **Offline copy** (`sw.js`): the page and all files with its `?v=` are stored together; if one cannot be loaded the old set stays.
+  The page comes from the network first and from the copy after four seconds without an answer.
 - **Recovery key:** 25 random characters, shown once on creating or changing the passcode (and from Settings). It
   encrypts a copy of the passcode kept in this browser's lock settings. It works in the browser that holds the data;
-  a fresh browser still needs the passcode or a backup file. Unlock lockout: 3 wrong tries start a wait (5 s up to
+  for a fresh browser, a backup file can carry it too (Settings, Security, off by default: whoever holds the file and the key can
+  read everything). Unlock lockout: 3 wrong tries start a wait (5 s up to
   15 min) that survives reloads.
 
 ## Server layout and desktop
 
 - **Host layout:** the app files next to `server/` (`sync.php`, `update.php`, `data/`, `backup/`). The release ZIP still carries
-  `sync.php` at its root so that every older updater accepts it; the new `update.php` files it under `server/`, copies itself
-  there, moves `sync-data` and `.portfolio-backup`, and deletes the old root copies (`tidy()`). Both PHP files detect the old
-  layout by `index.html` sitting next to them. The app tries `server/` first and falls back to the root files on a plain 404.
+  `sync.php` and `update.php` at its root so that extracting it by hand works; the updater files them under `server/`, moves
+  `sync-data` and `.portfolio-backup`, and deletes the old root copies (`tidy()`). Both detect the old layout by `index.html`
+  sitting next to them. The app tries `server/` first and falls back to the root files on a plain 404.
 - **Desktop** (`desktop/`): Electron, `app://` scheme registered secure (so WebCrypto and IndexedDB work), sandboxed window,
   context isolation, no remote content. Its only outside call is `sync.php` on the address typed in Settings, made by the main
   process (the page keeps `connect-src 'self'`). Updates are new installers; there is no self-update. Not code signed.
@@ -127,6 +162,6 @@ handoff/             local only (gitignored): Tracker-Handoff-vN.md for starting
 
 ## Not built / ideas
 
-- Broker and mutual-fund statements with XIRR (needs redacted samples), tax helpers, the old "DETAILED STATEMENT"
-  layout, recovery from a fresh browser with only the recovery key.
-- Untested on real devices: service worker on a phone, FTPS deploy.
+- Broker statements for shares, NSDL/CDSL statements, and checking the fund statement reader against real files (needs redacted
+  samples). A draggable Overview: the user does not want it.
+- Untested on real devices: the offline copy on a phone, FTPS deploy, the Windows and Mac installers.

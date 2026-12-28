@@ -1,0 +1,23 @@
+[
+ {
+  "name": "Sample Flexi Cap Fund - Direct Plan - Growth",
+  "isin": "INF000A01011",
+  "units": 3093.095,
+  "value": 164805.05,
+  "rows": 65
+ },
+ {
+  "name": "Sample ELSS Tax Saver Fund - Direct Plan - Growth",
+  "isin": "INF000A01029",
+  "units": 665.841,
+  "value": 75595.79,
+  "rows": 10
+ },
+ {
+  "name": "Sample Liquid Fund - Direct Plan - Growth",
+  "isin": "INF000A01037",
+  "units": 0.0,
+  "value": 0.0,
+  "rows": 3
+ }
+]

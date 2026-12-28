@@ -1,8 +1,8 @@
 # From the repo root:  docker compose -f deploy/hosting/docker-compose.yml up -d --build
 services:
-  portfolio:
+  wealth-ledger:
     build:
-      context: ..
+      context: ../..
       dockerfile: deploy/hosting/Dockerfile
-    ports: ["8080:80"]
+    ports: ['8080:80']
     restart: unless-stopped

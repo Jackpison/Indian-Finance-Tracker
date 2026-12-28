@@ -1,6 +1,6 @@
 <?php
 /**
- * Portfolio encrypted sync. Runs on your own PHP host, next to index.html.
+ * Wealth Ledger encrypted sync. Runs on your own PHP host, next to index.html.
  *
  * The server only ever stores ciphertext: the browser encrypts everything with a key made from your passcode
  * (AES-256-GCM, PBKDF2 600,000 rounds) before it is sent. There is nothing here to read without the passcode,
@@ -8,12 +8,18 @@
  * the passcode, hashed again with SHA-256, which proves a request comes from someone who knows the passcode.
  *
  * Files are kept in server/data/ (older installs: sync-data/; created on first use, closed to the web with .htaccess and index.html).
- * If your host is not Apache, block web access to the sync-data folder in its configuration.
+ * If your host is not Apache, block web access to that folder in its configuration.
+ * Until the first upload the server belongs to nobody: whoever uploads first sets the passcode token. Turn sync on right after installing.
  */
 declare(strict_types=1);
 const GUARD = "<?php http_response_code(404); exit; ?>\n"; // every data file is a PHP file that answers 404, even where .htaccess is ignored
 function gread(string $f) { $raw = is_file($f) ? (string)file_get_contents($f) : ''; $n = strpos($raw, "\n"); return $n === false ? null : json_decode(substr($raw, $n + 1), true); }
-function gwrite(string $f, $data): bool { return file_put_contents($f, GUARD . str_replace('<', '\\u003C', json_encode($data))) !== false; }
+function gwrite(string $f, $data): bool { // written beside the old file and then swapped in, so a full disk or a crash never leaves half a file
+    $s = GUARD . str_replace('<', '\\u003C', (string)json_encode($data));
+    if (@file_put_contents($f . '.tmp', $s) === strlen($s) && @rename($f . '.tmp', $f)) return true;
+    @unlink($f . '.tmp');
+    return false;
+}
 const MAX_BYTES = 40 * 1024 * 1024;
 const KEEP = 6;            // older versions kept so a bad push can be undone by hand
 const FAIL_MAX = 8;        // wrong-passcode attempts allowed ...
@@ -30,6 +36,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(['error' => 'POST only'],
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
     || in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
 if (!$https) out(['error' => 'Sync needs HTTPS'], 400);
+if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') out(['error' => 'Not allowed from another site'], 403);
 
 $raw = file_get_contents('php://input', false, null, 0, MAX_BYTES + 1024);
 if ($raw === false || strlen($raw) > MAX_BYTES + 1024) out(['error' => 'Too large'], 413);
@@ -53,7 +60,9 @@ $fh = fopen($lockF, 'c');
 if (!$fh || !flock($fh, LOCK_EX)) out(['error' => 'Busy'], 503);
 
 $meta = gread($metaF);
-if (!is_array($meta)) $meta = null;
+if (!is_array($meta) || empty($meta['hash'])) $meta = null;
+// a copy exists but its record cannot be read: never treat that as an empty server, or anyone could take it over
+if (!$meta && (is_file($metaF) || is_file($blobF))) out(['error' => 'The sync record on the server cannot be read. Restore server/data/meta.php from a hosting backup, or empty server/data to start again from this device.'], 500);
 $act = (string)($req['a'] ?? '');
 
 if ($act === 'info') { // public: lets a new browser learn the salt for the token, so every device derives the same one from the same passcode
@@ -76,6 +85,7 @@ if ($meta) {
         $mine[] = $now; $fails[$ip] = $mine;
         foreach ($fails as $k => $v) if (!array_filter($v, fn($t) => $t > $now - FAIL_WINDOW)) unset($fails[$k]);
         @gwrite($failF, $fails);
+        flock($fh, LOCK_UN); // others need not wait for the pause
         usleep(400000);
         out(['error' => 'Wrong passcode'], 403);
     }
@@ -108,9 +118,11 @@ if ($act === 'push') {
         $newHash = hash('sha256', (string)$req['newtoken']);
     }
     $rev = $cur + 1;
-    $tmp = $blobF . '.tmp';
-    if (!gwrite($tmp, $blob) || !rename($tmp, $blobF)) out(['error' => 'Could not write on the server'], 500);
-    gwrite($metaF, ['rev' => $rev, 'at' => time(), 'hash' => $newHash, 'asalt' => $asalt]);
+    if (!gwrite($blobF, $blob)) out(['error' => 'Could not write on the server'], 500);
+    if (!gwrite($metaF, ['rev' => $rev, 'at' => time(), 'hash' => $newHash, 'asalt' => $asalt])) {
+        if ($meta) @copy($dir . '/history/rev-' . $cur . '.php', $blobF); else @unlink($blobF); // keep the pair together
+        out(['error' => 'Could not write on the server'], 500);
+    }
     out(['ok' => true, 'rev' => $rev]);
 }
 

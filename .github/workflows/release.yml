@@ -13,47 +13,55 @@ on:
         required: true
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release
 
 jobs:
   release:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
       version: ${{ steps.ver.outputs.version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Check version consistency
+      - name: Tag, versions and changelog agree
         id: ver
-        run: |
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          V=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' version.json)
-          P=$(sed -n 's/^  "version": *"\([^"]*\)".*/\1/p' package.json)
-          J=$(sed -n "s/^const VERSION='\([^']*\)'.*/\1/p" js/app.js)
-          echo "tag=$TAG version.json=$V package.json=$P app.js=$J"
-          [ "$TAG" = "v$V" ] && [ "$V" = "$P" ] && [ "$V" = "$J" ] || { echo "::error::Tag and versions do not match. Run scripts/bump.sh and re-tag."; exit 1; }
-          grep -q "^## \[$V\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for $V"; exit 1; }
-          echo "version=$V" >> "$GITHUB_OUTPUT"
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: echo "version=$(scripts/check-versions.sh "$TAG")" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - run: cd vendor && sha256sum -c SHA256SUMS
+      - run: scripts/check-source.sh
       - run: npx playwright install --with-deps chromium
       - run: npm test
 
+      # The updaters in sites up to 0.10 look for the ZIP under its old name, so it is attached under both.
       - name: Build ZIP
-        run: ./scripts/make-zip.sh "portfolio-v${{ steps.ver.outputs.version }}.zip"
+        env:
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          ./scripts/make-zip.sh "wealth-ledger-v$V.zip"
+          cp "wealth-ledger-v$V.zip" "portfolio-v$V.zip"
+          sha256sum "portfolio-v$V.zip" > "portfolio-v$V.zip.sha256"
 
       - name: Write release notes (changelog + install + checksum)
+        env:
+          V: ${{ steps.ver.outputs.version }}
+          REPO: ${{ github.repository }}
         run: |
-          V="${{ steps.ver.outputs.version }}"
           awk -v v="$V" '
             $0 ~ "^## \\[" v "\\]" {on=1; next}
             on && /^## \[/ {exit}
@@ -67,40 +75,42 @@ jobs:
             echo
             echo "## Install or update"
             echo
-            echo "- **cPanel / any host:** download \`portfolio-v$V.zip\` below, upload it to your site folder and extract over the old files. Your data lives in the browser and is not touched. The one-click updater file \`update.php\` is a separate download below: upload it once, next to index.html."
-            echo "- **Desktop:** \`Portfolio-$V-Setup.exe\` or \`Portfolio-$V-Portable.exe\` (Windows), \`.dmg\` (Mac), \`.AppImage\` or \`.deb\` (Linux) are added below a few minutes after this release. They are not code signed, so Windows and macOS ask you to confirm once. The desktop app keeps its own data; move it from the website with a backup file."
-            echo "- **Phone, tablet or browser:** open your site and choose Install app (Settings, About, or the button in the side menu)."
-            echo "- **Automatic:** FTPS deploys and the one-click \`update.php\` are described in the [README](https://github.com/${{ github.repository }}#releases-and-updates)."
+            echo "- **From the app:** Settings, Updates and help, Update now."
+            echo "- **cPanel / any host:** download \`wealth-ledger-v$V.zip\`, upload it to your site folder and extract over the old files. Your data lives in the browser and is not touched."
+            echo "- **Desktop** (added a few minutes after the release): \`-windows-setup.exe\` or \`-windows-portable.exe\`, \`-mac-arm64.dmg\` (Apple silicon) or \`-mac-x64.dmg\`, \`-linux.AppImage\` or \`-linux.deb\`. They are not code signed, so Windows and macOS ask you to confirm once."
+            echo "- **portfolio-v$V.zip** is the same file under its old name, for updaters from before 0.11."
+            echo "- **Phone, tablet or browser:** open your site and choose Install app (Settings, General)."
+            echo "- **Automatic:** FTPS deploys and the one-click \`update.php\` are described in the [README](https://github.com/$REPO#releases-and-updates)."
             echo
             echo "## Verify the download"
             echo
-            echo "\`sha256: $(cut -d' ' -f1 "portfolio-v$V.zip.sha256")\`"
-            if [ -n "$PREV" ]; then echo; echo "**Full changelog:** https://github.com/${{ github.repository }}/compare/$PREV...v$V"; fi
+            echo "\`sha256: $(cut -d' ' -f1 "wealth-ledger-v$V.zip.sha256")\`"
+            if [ -n "$PREV" ]; then echo; echo "**Full changelog:** https://github.com/$REPO/compare/$PREV...v$V"; fi
           } > notes.md
           cat notes.md
 
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.ver.outputs.version }}
         run: |
-          TAG="v${{ steps.ver.outputs.version }}"
           cp deploy/php/update.php update.php
-          FILES="portfolio-$TAG.zip portfolio-$TAG.zip.sha256 update.php"
+          FILES="wealth-ledger-$TAG.zip wealth-ledger-$TAG.zip.sha256 portfolio-$TAG.zip portfolio-$TAG.zip.sha256 update.php"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" $FILES --clobber
-            gh release edit "$TAG" --title "Portfolio $TAG" --notes-file notes.md --latest
+            gh release edit "$TAG" --title "Wealth Ledger $TAG" --notes-file notes.md --latest
           else
-            gh release create "$TAG" $FILES --title "Portfolio $TAG" --notes-file notes.md --latest --verify-tag
+            gh release create "$TAG" $FILES --title "Wealth Ledger $TAG" --notes-file notes.md --latest --verify-tag
           fi
 
       - name: Stage site for hosting
         run: |
-          mkdir site && unzip -q "portfolio-v${{ steps.ver.outputs.version }}.zip" -d site
+          mkdir site && unzip -q wealth-ledger-v*.zip -d site
           ls -A site
 
       - name: Deploy to hosting over FTPS (optional)
         if: ${{ vars.DEPLOY_FTP == 'true' }}
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
@@ -115,6 +125,8 @@ jobs:
   # They are not code signed: Windows shows "unknown publisher" and macOS asks you to allow the app once.
   desktop:
     needs: release
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -122,23 +134,24 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
-      - uses: actions/setup-node@v7
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Build
         working-directory: desktop
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm run dist
       - name: Add to the release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.release.outputs.version }}
         run: |
-          TAG="v${{ needs.release.outputs.version }}"
           FILES=$(find desktop/dist -maxdepth 1 -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' \))
           echo "$FILES"
           [ -n "$FILES" ] || { echo "::error::No installers were built"; exit 1; }

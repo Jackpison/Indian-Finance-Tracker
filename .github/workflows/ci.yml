@@ -12,53 +12,46 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Actions are pinned to a commit, so a moved tag cannot change what runs here. Dependabot proposes updates.
 jobs:
-  checks:
+  source:
+    name: Source checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0   # the secret scan needs history to diff a PR against its base
-      - uses: actions/setup-node@v7
+          fetch-depth: 0 # the secret scan reads the history
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
-
-      - name: JavaScript syntax
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Syntax, unknown names, unused code, formatting
         run: npm run check
-
-      - name: Versions agree and changelog is current
-        run: |
-          V=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' version.json)
-          P=$(sed -n 's/^  "version": *"\([^"]*\)".*/\1/p' package.json)
-          J=$(sed -n "s/^const VERSION='\([^']*\)'.*/\1/p" js/app.js)
-          echo "version.json=$V package.json=$P app.js=$J"
-          [ "$V" = "$P" ] && [ "$V" = "$J" ] || { echo "::error::Versions differ. Use scripts/bump.sh"; exit 1; }
-          grep -q "^## \[$V\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for $V"; exit 1; }
-
-      - name: PHP updater syntax
-        run: php -l deploy/php/update.php && php -l deploy/php/sync.php && php -l deploy/php/update.config.example.php && for f in desktop/*.js; do node --check "$f"; done
-
-      - name: Vendored libraries are unmodified
-        run: cd vendor && sha256sum -c SHA256SUMS
-
-      - name: No third-party URLs or unsafe patterns in the app
-        run: |
-          if grep -nE "https?://" index.html css/app.css js/app.js js/theme.js js/statement.js js/engine.js | grep -vE "w3.org|flaticon.com|github.com" ; then
-            echo "::error::External URL found; the app must make no third-party requests"; exit 1
-          fi
-          if grep -nE "\beval\(|new Function\(|document\.write\(|\son(click|error|load|input|change)=[\"']" index.html js/app.js js/theme.js js/statement.js js/engine.js; then
-            echo "::error::Unsafe pattern found"; exit 1
-          fi
-
+      - name: Versions agree and the changelog is current
+        run: scripts/check-versions.sh
+      - name: No other sites, unsafe patterns or changed libraries
+        run: scripts/check-source.sh
       - name: Secret scan
-        uses: gitleaks/gitleaks-action@v3
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
       - name: Install browser
         run: npx playwright install --with-deps chromium
-
-      - name: End-to-end tests
-        run: npm test
+      - run: npm test

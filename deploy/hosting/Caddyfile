@@ -1,6 +1,6 @@
 # caddy run --config deploy/hosting/Caddyfile   (HTTPS is automatic for a real domain)
 finance.example.com {
-  root * /var/www/portfolio
+  root * /var/www/wealth-ledger
   # Refuse bots, scrapers and scripted clients (robots.txt stays readable).
   @bots {
     not path /robots.txt
@@ -18,6 +18,10 @@ finance.example.com {
     X-Frame-Options DENY
     Referrer-Policy no-referrer
     X-Robots-Tag "noindex, nofollow, noarchive"
+    Strict-Transport-Security "max-age=31536000"
+    Cross-Origin-Opener-Policy same-origin
+    Cross-Origin-Resource-Policy same-origin
+    Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   }
   # Optional password: basicauth { you JDJhJDE0... }   (generate with: caddy hash-password)
 }

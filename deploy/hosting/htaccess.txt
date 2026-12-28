@@ -1,4 +1,4 @@
-# Portfolio — Apache / cPanel settings. Upload next to index.html (rename to .htaccess).
+# Wealth Ledger — Apache / cPanel settings. Upload next to index.html (rename to .htaccess).
 DirectoryIndex index.html
 Options -Indexes
 
@@ -8,15 +8,18 @@ Options -Indexes
   Header always set Referrer-Policy "no-referrer"
   Header always set X-Robots-Tag "noindex, nofollow, noarchive"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
   # Everything runs in your browser; nothing is sent anywhere.
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-  <FilesMatch "\.(html|json|js|css|webmanifest)$">
+  <FilesMatch "\.(html|json|js|css|webmanifest|md)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
 
-# Updater (optional) — keep its files away from visitors
-<FilesMatch "^(update\.config\.php|\.update\.lock)$">
+# The updater's own notes and any hidden file stay away from visitors
+<FilesMatch "^(\.|update\.config\.php$)">
   Require all denied
 </FilesMatch>
 <IfModule mod_headers.c>
@@ -44,6 +47,6 @@ Options -Indexes
 
 # Optional: password-protect the folder without Cloudflare (create the file in cPanel > Directory Privacy)
 # AuthType Basic
-# AuthName "Portfolio"
+# AuthName "Wealth Ledger"
 # AuthUserFile /home/CPANELUSER/.htpasswds/public_html/finance/passwd
 # Require valid-user

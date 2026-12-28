@@ -5,4 +5,5 @@ COPY css /usr/share/nginx/html/css
 COPY js /usr/share/nginx/html/js
 COPY assets /usr/share/nginx/html/assets
 COPY vendor /usr/share/nginx/html/vendor
+COPY CHANGELOG.md /usr/share/nginx/html/assets/changelog.md
 EXPOSE 80

@@ -4,6 +4,35 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-28
+The app is now called **Wealth Ledger**. Your data, passcode, sync and backups carry on as they are.
+### Added
+- **Mutual fund statements.** Import the statement from CAMS or KFintech: every fund, folio and purchase, with today's value.
+- **Yearly returns** (XIRR) for each investment that has its purchases, and for all of them together.
+- **Analytics, Tax:** one financial year at a glance. Gains split into short and long term, what is used of the yearly exemption, and what counts towards the deduction limit. A help for your own return, not tax advice.
+- **More bank PDFs:** ICICI's older "Detailed Statement", and tables whose headings are printed over two lines or named differently. A layout like that is only trusted when its own balances add up.
+- **The recovery key can open backup files** on a new device. It is off until you switch it on in Settings, Security.
+- **Go back** to the version before, from Settings, Updates and help.
+- **Automatic copies:** see the earlier copies this browser keeps, and return to one.
+### Changed
+- **Settings** went from twelve sections to seven. Currencies and payee rules are now Money; backup, restore and sync are one page; the tools and deleting are one page.
+- **Updates and help** is one timeline: the new version, the one you have, the one saved on your server, and every older one, with a search box.
+- **Top bar:** search first, then Import and Add payment, then theme, lock and settings together.
+- One set of icons in the whole app, and a new logo.
+- Faster: with 30,000 payments the pages open a third to a half quicker, and moving between pages no longer works everything out again. The page itself went from a large file to 6 KB.
+- The offline copy is kept as one set, so the app can never start with half of a new version. It opens from that copy when the connection is too slow.
+- Downloads are called `wealth-ledger-v…`. The ZIP is also attached under its old name, so sites on an older version can still update.
+### Fixed
+- Saving is all or nothing. A crash or a full disk in the middle of a save, or while changing the passcode, can no longer leave data that does not open.
+- A damaged entry in a backup or a saved copy is left out and counted, instead of stopping the app. Data from a newer version is refused, not saved back with parts missing.
+- PDF lines that look like payments but cannot be read are now reported, and such a file does not count as complete.
+- If one page cannot be drawn, it says so and the rest of the app keeps working.
+- An update that fails halfway puts the old version back.
+### Security
+- The updater and sync refuse requests sent by other websites. The updater checks the download before replacing anything, updates itself from it, and does not accept the example password.
+- Sync refuses to start over when its record on the server is damaged. Before, that could have let a stranger replace the copy.
+- Stronger headers for every hosting option, and tighter permissions and pinned versions for the build on GitHub.
+
 ## [0.10.0] - 2026-12-27
 ### Added
 - **Several currencies.** Every account, card and investment can have its own currency. Totals use one home currency that you choose in Settings, Currencies. You type the exchange rates yourself, because the app never contacts another service; each payment uses the rate of its day. A purchase abroad keeps both amounts.

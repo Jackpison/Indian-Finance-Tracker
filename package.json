@@ -1,14 +1,19 @@
 {
-  "name": "portfolio-finance-tracker",
+  "name": "wealth-ledger",
   "private": true,
-  "version": "0.10.0",
-  "description": "Portfolio — private family finance dashboard. Static site, no build step.",
+  "version": "0.11.0",
+  "description": "Wealth Ledger: a private family money dashboard. Static site, no build step.",
   "scripts": {
-    "check": "node --check js/app.js && node --check js/theme.js && node --check js/statement.js && node --check js/engine.js",
-    "test": "node tests/statement.js && node tests/engine.js && node tests/e2e.js && node tests/money.js && node tests/share.js && node tests/features.js && node tests/update.js && node tests/sync.js && node tests/recovery.js && node tests/install.js && node tests/desktop.js && node tests/a11y.js"
+    "check": "node scripts/lint.js && prettier --check \"js/**/*.js\" \"tests/*.js\" \"scripts/*.js\" \"desktop/*.js\" sw.js",
+    "format": "prettier --write \"js/**/*.js\" \"tests/*.js\" \"scripts/*.js\" \"desktop/*.js\" sw.js",
+    "test": "node tests/run.js",
+    "icons": "node scripts/make-icons.js"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
-    "playwright": "^1.49.0"
+    "playwright": "^1.49.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
   }
 }
