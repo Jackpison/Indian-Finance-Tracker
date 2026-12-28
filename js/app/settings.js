@@ -48,21 +48,21 @@ function renameBank(from, to, mem) {
 }
 
 function guideDlg() {
-  modal(`<h2>Install &amp; hosting guide</h2><p class="sub">Wealth Ledger is one page. It needs no database and no server code, so any web host works.</p>
-<div class="sec"><h2>cPanel (shared hosting)</h2></div>
-<ol class="steps"><li>On a computer, download the repository ZIP from GitHub, or run <code>scripts/make-zip.sh</code> to build the ZIP.</li>
-<li>In cPanel open <b>File Manager</b>, go to <code>public_html</code>, and create a folder such as <code>finance</code>.</li>
-<li>Open the folder, click <b>Upload</b>, add the ZIP, then right-click it and choose <b>Extract</b>.</li>
-<li>Make sure <code>index.html</code>, <code>assets/</code> and <code>vendor/</code> sit directly in that folder. Turn on <b>Show Hidden Files</b> in File Manager settings to see <code>.htaccess</code>.</li>
-<li>In cPanel open <b>SSL/TLS Status</b> and run AutoSSL for the domain. The passcode lock needs HTTPS.</li>
+  const part = (t, x) => `<div class="sec"><h2>${t}</h2></div>${x}`,
+    p = x => `<p class="muted">${x}</p>`;
+  modal(`<h2>Hosting guide</h2><p class="sub">Wealth Ledger is plain files and needs no database, so any web host works.</p>
+${part(
+  'cPanel (shared hosting)',
+  `<ol class="steps"><li>Download <code>wealth-ledger-v${VERSION}.zip</code> from the latest release on GitHub.</li>
+<li>In cPanel open <b>File Manager</b>, go to <code>public_html</code> and make a folder such as <code>finance</code>.</li>
+<li>Upload the ZIP into it, right-click it and choose <b>Extract</b>. <code>index.html</code> must sit directly in that folder.</li>
+<li>Open <b>SSL/TLS Status</b> and run AutoSSL. Browsers only allow encryption on <code>https://</code>.</li>
 <li>Visit <code>yourdomain.com/finance/</code>.</li>
-<li>Optional: use <b>Directory Privacy</b> to add a username and password to the folder.</li></ol>
-<div class="sec"><h2>Updating</h2></div><p class="muted" style="margin:0">Download the new ZIP from the GitHub Releases page and extract it over the old files, or set up automatic FTPS deploys or the one-click <code>update.php</code> (see the README, Releases and updates). Your data is never touched. Settings, Check for updates tells you when the site has a new version.</p>
-<div class="sec"><h2>Cloudflare Access (optional)</h2></div>
-<p class="muted" style="margin:0">Put the site behind Zero Trust: <b>Zero Trust, Access, Applications, Add, Self-hosted</b>, enter the domain and path, then add a policy that allows only your email addresses. You can skip this and use a passcode instead. They work well together.</p>
-<div class="sec"><h2>Other options</h2></div>
-<p class="muted" style="margin:0">GitHub Pages, Netlify, Vercel, Cloudflare Pages, Docker with nginx, Caddy, or simply open <code>index.html</code> from your computer. Ready-made files are in the <code>deploy/</code> folder. A public GitHub Pages site is public to everyone, so use a passcode and import your own data only on a site you control.</p>
-<div class="note" style="margin-top:12px"><b>Your data never leaves the browser.</b> It lives on the device you import it on. Use Settings, Backup and restore, or Sync, to move it to another device.</div>
+<li>Optional: <b>Directory Privacy</b> puts a second password in front of the folder.</li></ol>`
+)}
+${part('Updating', p('With sync on, use <b>Update now</b> on this page. Or extract the new ZIP over the old files. Your data is never touched.'))}
+${part('On a computer', p('Installers for Windows, Mac and Linux are attached to every release. The desktop app keeps its own data: move it with a backup file, or connect it to your site under Backup and sync.'))}
+${part('Other hosts', p('Docker, nginx, Caddy, Netlify, Vercel, Cloudflare Pages and GitHub Pages work too. Ready-made files are in the <code>deploy/hosting</code> folder of the project. Sync and updating from the app need PHP; the rest does not.'))}
 <div class="acts"><button class="btn primary" data-act="close">Done</button></div>`);
 }
 /* ---------- settings: one section per page, menu on the left, search across all of them ---------- */

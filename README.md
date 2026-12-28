@@ -1,173 +1,163 @@
-<p align="center"><img src="assets/icon-512.png" width="96" alt="Wealth Ledger logo"></p>
+<a id="readme-top"></a>
+
+<p align="center"><img src="assets/icon-512.png" width="96" height="96" alt="Wealth Ledger logo"></p>
 
 <h1 align="center">Wealth Ledger</h1>
-<p align="center"><b>A private money dashboard for Indian families.</b><br>
-Upload bank and credit card statements, see where the money goes, track balances and investments.<br>
-No tracking and no third parties. Your data is encrypted in your browser; syncing through your own hosting is optional.</p>
 
-<p align="center"><img src="docs/screenshots/overview-light.png" alt="Overview" width="900"></p>
+<p align="center"><b>Your family's money, in one private place.</b><br>
+Import bank, card and mutual fund statements. See what you have, where it goes, and what is missing.</p>
+
+<p align="center">
+<a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Jackpison/Wealth-Ledger?style=flat-square&label=release&color=3b6cf6&labelColor=14181f" alt="Latest release"></a>
+<a href="../../actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Jackpison/Wealth-Ledger/ci.yml?branch=main&style=flat-square&label=tests&labelColor=14181f" alt="Tests"></a>
+<img src="https://img.shields.io/badge/data-encrypted%20on%20your%20device-3b6cf6?style=flat-square&labelColor=14181f" alt="Data is encrypted on your device">
+<img src="https://img.shields.io/badge/third%20parties-none-3b6cf6?style=flat-square&labelColor=14181f" alt="No third parties">
+</p>
+
+<p align="center">
+<a href="../../releases/latest"><img src="https://img.shields.io/badge/Download-Latest%20Release-3b6cf6?style=for-the-badge&labelColor=14181f&logo=github&logoColor=white" alt="Download the latest release"></a>
+</p>
+
+<p align="center">
+<a href="#why-wealth-ledger">Why</a> &nbsp;·&nbsp;
+<a href="#features">Features</a> &nbsp;·&nbsp;
+<a href="#screenshots">Screenshots</a> &nbsp;·&nbsp;
+<a href="#install">Install</a> &nbsp;·&nbsp;
+<a href="#updating">Updating</a> &nbsp;·&nbsp;
+<a href="#privacy-and-security">Privacy</a> &nbsp;·&nbsp;
+<a href="#faq">FAQ</a> &nbsp;·&nbsp;
+<a href="#development">Development</a> &nbsp;·&nbsp;
+<a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<p align="center"><img src="docs/screenshots/overview-light.png" alt="Overview: what was kept, spent and invested in three months, and the family's net worth" width="900"></p>
+
+## Why Wealth Ledger
+
+- **Private.** Statements are read inside your browser and stored encrypted with your passcode. The app talks to no other company.
+- **Made for Indian families.** Lakhs and crores, financial years, UPI payees, PPF, NPS, Sukanya Samriddhi, FDs, and one view per person.
+- **Honest numbers.** It checks files against their own running balance, shows which months are missing, and opens the payments behind every total.
+- **Simple to run.** Plain files on any web host, or an app for Windows, Mac and Linux. No database.
 
 ## Features
 
 | | |
 |---|---|
-| **Import anything** | PDF (including password-protected), Excel, CSV/TSV, OFX/QFX. Mutual fund statements (CAMS and KFintech) and holdings files update Investments. |
-| **Never double counts** | File fingerprint plus row-level matching skips duplicates, also between a PDF and a CSV of the same days. The import history lets you take any file back out. |
-| **Shows what is missing** | Files with a balance column are checked row by row. A month-by-month map shows which statements are proven, missing or not imported yet. |
-| **Pinpoint anything** | Search in plain words ("swiggy over 500 nov", "meera hdfc 1,250"). Every total opens the payments behind it. |
-| **Add by hand** | Pick the person, the account or card, the amount and the currency. Edit, split, delete, undo. |
-| **Several currencies** | Accounts, cards and purchases in any of the listed currencies, with totals in the one you choose. You type the rates, so nothing is requested from outside. |
-| **Ten years and more** | IndexedDB storage, yearly roll-ups and FY ranges keep it fast with tens of thousands of rows. |
-| **Family** | Members, accounts, credit cards with limits and utilisation, per-person views. |
-| **Analytics** | Spending sprees, this month against your usual month, who spends on what, spending flow, income-to-spend Sankey, merchant treemap, daily calendar, year-by-month heatmap, year-over-year lines, savings rate, 3-month outlook, unusual payments, category growth. |
-| **Investments** | Stocks, mutual funds, PPF, EPF, NPS, Sukanya Samriddhi, LIC, FDs, gold, with yearly returns (XIRR) and annual limit trackers. |
-| **Tax** | Gains sold in a tax year, split into short and long term, and what counts towards the deduction limit. A help for your own return, not tax advice. |
-| **Accounts** | What you have and owe today, per account and per family member, and your money over time. |
-| **Bills** | Recurring payment detection and upcoming bills, transfer matching between your accounts. |
-| **Vault** | Card, account, PAN, Aadhaar and policy numbers. Last four characters show, the rest after you click Reveal. One-click copy. |
-| **Copy anything** | Every transaction can be copied; copy a whole filtered list for Excel or as CSV. |
-| **Data safety** | Every save keeps a mirror copy, the previous version and a daily snapshot, and the app offers to restore them if the main copy goes missing. Another tab can never overwrite newer data. Persistent storage is requested; a banner appears if a save fails. Back up from Settings anyway. |
-| **Updates** | The app shows what is new, installs a release onto your own site, and can go back to the version before. |
-| **Themes** | Light, Dark, Total light and Total dark. |
+| **Import** | PDF (also with a password), Excel, CSV and OFX from banks and cards. Mutual fund statements from CAMS and KFintech. |
+| **Nothing twice, nothing lost** | The same payment from two files counts once. A month-by-month map shows what is proven, missing or not imported yet. Every import can be taken back out. |
+| **Search** | Plain words: `swiggy over 500 nov`, `meera hdfc 1,250`. |
+| **Add by hand** | Person, account or card, amount and currency. Or type `450 lunch meera axis` in the search box. |
+| **Accounts and cards** | What each person has and owes, limits and due dates, and your money over time. |
+| **Investments** | Funds, stocks, PPF, EPF, NPS, FDs, gold and more, with yearly returns and the limits for this financial year. |
+| **Analytics** | Trends, categories, spending sprees, habits, years side by side, who spends on what. |
+| **Tax** | Short and long term gains and deductions for one financial year. A help for your own return, not tax advice. |
+| **Recurring** | Finds subscriptions, rent, EMIs and regular income, and what is due next. |
+| **Several currencies** | Each account keeps its own. You type the rates, so nothing is requested from outside. |
+| **Vault** | Account, PAN and policy numbers, masked until you press Reveal. |
+| **Backup and sync** | Encrypted backup files, and an optional encrypted copy on your own hosting for your other devices. |
 
-<p align="center">
-<img src="docs/screenshots/analytics-light.png" width="440" alt="Analytics trends">
-<img src="docs/screenshots/analytics-categories.png" width="440" alt="Analytics categories">
-<img src="docs/screenshots/analytics-sprees.png" width="440" alt="Spending sprees">
-<img src="docs/screenshots/analytics-habits.png" width="440" alt="Analytics habits">
-<img src="docs/screenshots/analytics-dark.png" width="440" alt="Dark mode">
-</p>
-<p align="center">
-<img src="docs/screenshots/mobile-overview.png" width="220" alt="Mobile overview">
-<img src="docs/screenshots/mobile-analytics.png" width="220" alt="Mobile analytics">
-<img src="docs/screenshots/transactions.png" width="440" alt="Transactions">
-<img src="docs/screenshots/accounts.png" width="440" alt="Accounts">
-</p>
+Four looks (Light, Dark, Total light, Total dark), a phone layout, and it opens without internet once installed.
 
-## Install on cPanel (shared hosting)
+## Screenshots
 
-You need a domain with cPanel. About five minutes.
+Every picture is the running app with a made-up family.
 
-1. **Get the files.** Download `wealth-ledger-vX.Y.Z.zip` from the latest [release](../../releases). It already includes `.htaccess`. (Or run `./scripts/make-zip.sh` yourself.)
-2. **Open File Manager** in cPanel and go to `public_html`. Create a folder, for example `finance`. (Use a subdomain's folder if you prefer `finance.yourdomain.com`.)
-3. **Upload** the ZIP into that folder, then right-click it and choose **Extract**.
-4. **Check the layout.** Directly inside the folder you should see `index.html`, `css/`, `js/`, `assets/`, `vendor/`. If there is an extra folder level, move the contents up.
-5. **Security headers.** Copy `deploy/hosting/htaccess.txt` to `.htaccess` in the same folder (the ZIP from step 1 already has it). In File Manager settings turn on **Show Hidden Files** to see it. This adds a strict Content Security Policy, forces HTTPS and blocks search engines.
-6. **HTTPS.** Open **SSL/TLS Status** and run AutoSSL for the domain. The passcode lock needs HTTPS.
-7. **Visit** `https://yourdomain.com/finance/`.
-8. **Protect it:**
-   - In the app you choose a passcode on the first visit. Your data is encrypted with it on the device. Write down the recovery key it shows.
-   - Optional, on the server: cPanel **Directory Privacy** to add a username and password to the folder.
-   - Optional: Cloudflare Access (below).
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/analytics-categories.png" alt="A flow chart from income to each spending category" width="100%"><br><sub><b>Categories.</b> From income to where it went.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/analytics-sprees.png" alt="A list of days with far more spending than normal" width="100%"><br><sub><b>Sprees.</b> Days far above your normal, and what they went on.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/transactions.png" alt="Transactions with one payment opened" width="100%"><br><sub><b>Transactions.</b> Search, filter, correct, split.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/accounts.png" alt="Balances per account and per person" width="100%"><br><sub><b>Accounts.</b> Who has what, and how it grew.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/investments.png" alt="Investments by type and person" width="100%"><br><sub><b>Investments.</b> Worth now, put in, and what matures next.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/analytics-habits.png" alt="A calendar of daily spending" width="100%"><br><sub><b>Habits.</b> A year of spending, day by day.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/overview-dark.png" alt="Overview in the dark look" width="100%"><br><sub><b>Dark.</b> One of four looks.</sub></td>
+<td width="50%" valign="top"><img src="docs/screenshots/settings-updates.png" alt="The timeline of versions in Settings" width="100%"><br><sub><b>Updates.</b> What is new, one click to install, one to go back.</sub></td>
+</tr>
+</table>
 
-To update later see [Releases and updates](#releases-and-updates). Your data lives in each browser, so it is untouched.
+<p align="center"><img src="docs/screenshots/mobile-overview.png" alt="Overview on a phone" width="240">
+&nbsp;&nbsp;<img src="docs/screenshots/mobile-analytics.png" alt="Analytics on a phone" width="240"></p>
 
-> The same steps are in the app under **Settings, Updates and help**.
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
 
-### Optional: Cloudflare Access
+## Install
 
-Cloudflare is not required. If you want a login in front of the site: **Zero Trust, Access, Applications, Add an application, Self-hosted**, enter your hostname and path, then add a policy allowing only your email addresses. A proxied DNS record is enough; a tunnel is not needed for a static site.
+Pick one. On the first visit you choose a passcode and get a **recovery key: write it down**.
 
-## Other ways to host
+### On your own web hosting (cPanel)
 
-Everything is static files, so any host works. Ready-made configs are in [`deploy/`](deploy).
+1. Download `wealth-ledger-vX.Y.Z.zip` from the [latest release](../../releases/latest).
+2. In cPanel open **File Manager**, go to `public_html` and make a folder, for example `finance`.
+3. Upload the ZIP into it, right-click it and choose **Extract**. `index.html` must sit directly in that folder.
+4. Open **SSL/TLS Status** and run AutoSSL. Browsers only allow encryption on `https://`.
+5. Visit `https://yourdomain.com/finance/`.
+
+The ZIP holds everything, including the security headers (`.htaccess`), sync and the updater. For a second lock in front of the site, add a password with cPanel's **Directory Privacy**.
+
+### On your computer
+
+Installers are added to every [release](../../releases/latest) a few minutes after it is published:
+
+| System | File |
+|---|---|
+| Windows | `-windows-setup.exe`, or `-windows-portable.exe` without installing |
+| Mac | `-mac-arm64.dmg` (Apple silicon) or `-mac-x64.dmg` (Intel) |
+| Linux | `-linux.AppImage` or `-linux.deb` |
+
+They are not code signed, so Windows and macOS ask you to confirm once. The desktop app keeps its own data. Move it with a backup file, or turn on sync and type your site's address in Settings, Backup and sync.
+
+### On your phone
+
+Open your site and use **Settings, General, Install app**. On an iPhone choose Share, then Add to Home Screen.
+
+<details>
+<summary><b>Other ways to host: Docker, nginx, Caddy, Netlify, Vercel, Pages</b></summary>
+<br>
+
+The app is plain files, so any host works. Sync and updating from the app need PHP; the rest does not.
 
 | Option | How |
 |---|---|
-| **Open locally** | Double-click `index.html`. Try `samples/hdfc-style-statement.csv`. The passcode lock needs HTTPS or `localhost`. |
-| **GitHub Pages** | Run the **Deploy to GitHub Pages** workflow (Actions tab). A public repo means a public site, so set a passcode and keep your data out of the repo. |
-| **Netlify / Vercel** | Import the repo. Publish directory is the repo root. `deploy/hosting/netlify.toml` and `deploy/hosting/vercel.json` add headers. |
-| **Cloudflare Pages** | Connect the repo, no build command, output directory `/`. |
-| **Docker** | `docker compose -f deploy/hosting/docker-compose.yml up -d --build`, then open `http://localhost:8080`. |
-| **nginx / Caddy** | Serve the folder. See `deploy/hosting/nginx.conf` and `deploy/hosting/Caddyfile`. |
+| **Docker** | `docker compose -f deploy/hosting/docker-compose.yml up -d --build`, then open `http://localhost:8080` |
+| **nginx or Caddy** | Serve the folder with `deploy/hosting/nginx.conf` or `deploy/hosting/Caddyfile` |
+| **Netlify or Vercel** | Import the repository and publish its root. Copy `netlify.toml` or `vercel.json` from `deploy/hosting/` to the root for the security headers |
+| **Cloudflare Pages** | Connect the repository, no build command, output directory `/` |
+| **GitHub Pages** | Run the **Deploy to GitHub Pages** workflow in the Actions tab |
+| **Just try it** | Open `index.html` from your computer and import a file from `samples/` |
 
-## Releases and updates
+**Cloudflare Access** can put a login in front of the site: Zero Trust, Access, Applications, Add an application, Self-hosted. Enter your address and allow only your own email.
 
-Versions follow [semantic versioning](https://semver.org/) and every change is listed in [CHANGELOG.md](CHANGELOG.md). Each [release](../../releases) has a ready-to-upload `wealth-ledger-vX.Y.Z.zip` and its `.sha256`. (`portfolio-vX.Y.Z.zip` is the same file under its old name, for sites updated from before 0.11.)
+</details>
 
-**Updating a hosted site** (pick one):
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
 
-| Method | Setup | What happens |
-|---|---|---|
-| **Manual** | none | Download the new ZIP from Releases, upload and extract over the old files in File Manager. |
-| **Automatic over FTPS** | In the GitHub repo: Settings, Secrets and variables, Actions. Add secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`; variables `DEPLOY_FTP=true` and `FTP_DIR` (for example `public_html/finance/`). Use a cPanel FTP account limited to that folder. | Publishing a release uploads it to your site. |
-| **From the app** | The ZIP already holds `update.php` and `sync.php`. Use encrypted sync once, because the updater checks your passcode against it. Then open **Settings, Updates and help**. | Your server downloads the release from GitHub, checks its SHA-256, saves the old files in `server/backup/` and installs. If anything fails, the old version is put back. **Go back** returns to the version before. |
+## Updating
 
-Your data lives in each browser and is never touched by an update. Open tabs notice a new version within seconds of loading (the app compares its version with the site's `version.json`, a same-origin request) and show a **Reload** prompt. **Settings, Updates and help, Check now** does it on demand.
+Updates replace the app, never your data.
 
-**Publishing a release** (maintainers):
+| Way | How it works |
+|---|---|
+| **From the app** | **Settings, Updates and help, Update now**, then your passcode. Your server downloads the release, checks it, saves the old version and installs. If anything fails the old version is put back, and **Go back** returns to it later. Needs sync to be on, because the passcode is checked against it. |
+| **By hand** | Extract the new ZIP over the old files. |
+| **By itself** | Publishing a release in your own copy of this repository can upload it over FTPS. |
 
-```bash
-scripts/bump.sh 1.1.0                 # sets the version everywhere
-# add a "## [1.1.0] - YYYY-MM-DD" section to CHANGELOG.md, then
-git commit -am "Release 1.1.0" && git tag v1.1.0 && git push origin main --tags
-```
+<details>
+<summary><b>Set up uploads over FTPS</b></summary>
+<br>
 
-The **Release** workflow checks that the tag, versions and changelog agree, runs the tests, builds the ZIP, publishes the release with the changelog section as its notes, and deploys over FTPS if enabled.
+In your repository open Settings, Secrets and variables, Actions. Add the secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`, and the variables `DEPLOY_FTP=true` and `FTP_DIR` (for example `public_html/finance/`). Use an FTP account that can only reach that folder.
 
-## Security and privacy
+</details>
 
-- **Local by default.** The app talks to no other site. If you add `sync.php` to your own hosting it stores one encrypted copy there, which the server cannot read; fonts and the PDF/Excel libraries are served from this folder (`vendor/`, checksums in `vendor/SHA256SUMS`).
-- **Encryption at rest.** Data is always encrypted in IndexedDB with AES-256-GCM. The key comes from your passcode through PBKDF2 with SHA-256 (600,000 rounds). The passcode is never stored. If you forget it, the recovery key you wrote down is the only way back in, and it can open backup files on a new device if you switch that on. Without both, the data is lost.
-- **Vault** values are masked on screen and need the passcode to exist; revealed values hide again after 15 seconds. Do not store CVVs or PINs.
-- **Auto-lock** after inactivity; locking reloads the page so decrypted data leaves memory.
-- **Strict CSP.** Only same-origin scripts, no inline scripts, no `eval`. All user text is escaped before display. Copied CSV/TSV is neutralised against spreadsheet formula injection.
-- **Limits.** Anyone with your unlocked browser or a malicious browser extension can see what the page shows. A public site without a passcode keeps data in each visitor's own browser only, but the page itself is public.
-
-## Development
-
-```bash
-npm install
-npx playwright install chromium
-npm run check       # unknown names, unused code, formatting
-npm run format      # apply the formatting
-npm test            # every test file, several at a time (some need php)
-node tests/speed.js         # how fast it is with 30,000 payments
-node tests/screenshots.js   # regenerate docs/screenshots
-```
-
-```
-index.html        page shell
-css/app.css       styles (themes, components, charts)
-js/app/           the application, one file per area (docs/NOTES.md has the map)
-js/engine.js      the rules about money (no page code, unit tested)
-js/statement.js   PDF statement parser
-js/theme.js       sets the theme before first paint
-sw.js             keeps the app usable offline
-version.json      current version (changes with every release)
-CHANGELOG.md      release history, also shown in the app
-vendor/           pdf.js, SheetJS, Inter and Geist Mono fonts (no CDN)
-assets/           icons (made from icon.svg by scripts/make-icons.js)
-samples/          example statements
-deploy/hosting/   .htaccess, nginx, Caddy, Docker, Netlify, Vercel
-deploy/php/       sync.php (encrypted sync), update.php (updater); on your host both live in server/
-desktop/          Electron wrapper for Windows, Mac and Linux (see below)
-scripts/          bump.sh, make-zip.sh, make-icons.js, and the checks CI runs
-tests/            browser, parser, server and desktop tests (fictional data only)
-docs/             NOTES.md (how it is built and why), screenshots/
-CLAUDE.md         rules for working on this repo
-.github/          CI, release, Pages, Dependabot, issue templates
-```
-
-CI runs the same checks, verifies vendored files, blocks addresses of other sites and unsafe patterns, scans the history for secrets and runs every test.
-
-## Notes
-
-Multi-account statements with Deposits / Withdrawals / Balance columns (tested on an ICICI annual statement layout) are reconciled against the running balance before import, and FDs and PPF in the file are added to Investments. ICICI's older "Detailed Statement" and other banks' tables with the usual headings are read the same way, but only trusted when their own balances add up. Everything else falls back to a generic line parser. PDF layouts vary a lot between banks. Always check the preview before importing. Scanned (image-only) PDFs cannot be read; use the Excel or CSV export from net banking instead.
-
-## Credits
-
-Icons: [Lucide](https://lucide.dev) (ISC License). Fonts: Inter by Rasmus Andersson and Geist Mono by Vercel (SIL Open Font License). PDF parsing by pdf.js (Mozilla). Spreadsheet parsing by SheetJS.
-
-## Desktop app and installing
-
-- **Install from the browser:** open the site and use **Install app** (Settings, General). On iPhone use Share, Add to Home Screen.
-- **Desktop downloads** (Windows `.exe`, Mac `.dmg`, Linux `.AppImage`/`.deb`) are attached to every release. They are named `wealth-ledger-vX.Y.Z-windows-setup.exe`, `-windows-portable.exe`, `-mac-arm64.dmg`, `-mac-x64.dmg`, `-linux.AppImage` and `-linux.deb`. They show the same app in its own window, with the same encryption and no network of their own. They are not code signed, so Windows ("unknown publisher") and macOS ask you to confirm once. The desktop app keeps its own data: move it between the website and the desktop with a backup file, or use Sync after typing your own server address in Settings.
-- **Build one yourself:** `cd desktop && npm install && npm start` (run) or `npm run dist` (installer in `desktop/dist`).
-
-## Your server folder
-
-A host that runs the updater and sync ends up with only the app next to `server/`:
+<details>
+<summary><b>Files on your server</b></summary>
+<br>
 
 ```
 index.html  sw.js  manifest.webmanifest  robots.txt  version.json  .htaccess
@@ -175,4 +165,79 @@ assets/  css/  js/  vendor/
 server/   sync.php  update.php  data/ (encrypted copy)  backup/ (before each update)
 ```
 
-Older sites with `sync.php` and `update.php` next to `index.html` keep working until you press **Tidy up** in Settings, Updates and help.
+On a first install `sync.php` and `update.php` sit next to `index.html`. The first update, or **Tidy up** in Settings, Updates and help, moves them into `server/`.
+
+`portfolio-vX.Y.Z.zip` in the releases is the same ZIP under the app's old name, for sites that update from a version before 0.11.
+
+</details>
+
+## Privacy and security
+
+- **Your data stays with you.** The app makes no requests to other sites; fonts and libraries come from its own folder. When you turn on update checks, your server asks GitHub for the newest version.
+- **Always encrypted.** AES-256-GCM, with a key made from your passcode (PBKDF2, 600,000 rounds). The passcode is never stored.
+- **Sync cannot read it either.** Your server only gets the encrypted copy.
+- **Locks itself** when you are away, and slows down guessing.
+- **Strict rules in the browser.** No inline scripts, no `eval`, and names from your files are never run as code.
+
+**What it cannot protect against:** someone using your unlocked browser, or a harmful browser extension. Do not store CVVs or PINs in the Vault.
+
+Found a problem? See [SECURITY.md](SECURITY.md).
+
+## FAQ
+
+**I forgot my passcode.** Use the recovery key on the lock screen. If you switched it on in Settings, Security, the key also opens backup files on a new device. Without the passcode and the key nobody can open the data.
+
+**Which banks work?** Excel and CSV files from most banks. PDF layouts differ: ICICI's are tested most, others are read by their column headings and checked against their own balances. The app tells you when lines could not be read. Scanned PDFs do not work; use Excel or CSV from net banking.
+
+**Why is some money not counted as income?** Money from someone the app does not know waits under "Received, not explained" until you sort it once. That way a friend paying you back does not look like a salary.
+
+**My data is not in another browser.** Each browser keeps its own. Turn on sync, or move a backup file.
+
+**Is it slow with many years?** No. It is tested with 30,000 payments over ten years.
+
+## Development
+
+Vanilla JavaScript and CSS, no build step. Read [docs/NOTES.md](docs/NOTES.md) for how it is built and why, and [CONTRIBUTING.md](CONTRIBUTING.md) for the ground rules. Never put real statements in an issue or a commit.
+
+```bash
+npm install
+npx playwright install chromium
+npm run check       # unknown names, unused code, formatting
+npm test            # every test (some need php)
+```
+
+<details>
+<summary><b>What is where</b></summary>
+<br>
+
+```
+index.html        page shell
+css/app.css       styles
+js/app/           the application, one file per area
+js/engine.js      the rules about money, unit tested
+js/statement.js   PDF statement reader
+sw.js             keeps the app usable offline
+vendor/           pdf.js, SheetJS, fonts
+assets/           icons, made from icon.svg
+samples/          made-up statements
+deploy/           hosting files, sync.php and update.php
+desktop/          Electron app
+scripts/          versions, ZIP, icons, checks
+tests/            browser, parser, server and desktop tests
+```
+
+</details>
+
+<details>
+<summary><b>Publishing a release</b></summary>
+<br>
+
+Run `scripts/bump.sh X.Y.Z`, add a `## [X.Y.Z]` section to `CHANGELOG.md`, run the checks and tests, and push to `main`. Then publish a release with the tag `vX.Y.Z` on GitHub. The **Release** workflow tests again, builds the ZIP and the installers, and takes the notes from the changelog.
+
+</details>
+
+## Credits
+
+[pdf.js](https://mozilla.github.io/pdf.js/) by Mozilla, [SheetJS](https://sheetjs.com), [Lucide](https://lucide.dev) icons, and the fonts [Inter](https://rsms.me/inter/) and [Geist Mono](https://vercel.com/font).
+
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>

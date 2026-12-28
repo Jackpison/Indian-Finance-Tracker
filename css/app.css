@@ -364,6 +364,7 @@ svg text{font-family:var(--font);fill:var(--muted);font-size:11.5px}.xt{font-siz
 .cols{margin-top:12px}.cols summary{cursor:pointer;font-weight:550;color:var(--accent);margin-bottom:10px}
 .meter{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;width:100%}.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .3s}
 .steps{margin:0;padding-left:20px;display:grid;gap:7px;color:var(--muted)}
+.steps+.sec,.sheet p+.sec{margin-top:20px}
 .reckey{font:600 20px/1.5 var(--mono);letter-spacing:.06em;text-align:center;padding:16px 12px;margin:14px 0;border:1px dashed var(--line-2);border-radius:14px;background:var(--surface-2);user-select:all;word-break:break-all}
 #lock,#gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:var(--bg);overflow-y:auto}
 .lockcard{width:min(400px,100%);text-align:center;padding:30px 26px;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2);display:flex;flex-direction:column;gap:12px;align-items:center}
