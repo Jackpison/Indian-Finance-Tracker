@@ -22,6 +22,6 @@
   `pf.*` keys, the backup format `ift-backup-1`, the desktop data folder "Portfolio". Releases also attach `portfolio-vX.zip`.
 - **Layout:** do not change the global page layout unless asked. Say what changed on screen.
 - **Handoff file:** after a major change (new feature area, rule change, release that changes how things work), write
-  the next `handoff/Tracker-Handoff-vN.md` (local only, gitignored, N+1 of the newest) and send it to the user.
+  the next `handoff/WealthLedger-Handoff-vN.md` (local only, gitignored, N+1 of the newest) and send it to the user.
 - Shell tip: very long heredocs and inline Python with odd characters can be blocked by a safety check. Write helper
   scripts with the Write tool or use Edit.

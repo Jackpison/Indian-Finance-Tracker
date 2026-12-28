@@ -33,7 +33,7 @@ scripts/             bump.sh (version everywhere), make-zip.sh (release ZIP), ma
 tests/               run.js runs them all; lib.js helpers, demo-data.js (fictional family), speed.js (benchmark, not in npm test)
 samples/             fictional statements
 docs/                this file, README screenshots
-handoff/             local only (gitignored): Tracker-Handoff-vN.md for starting a new chat
+handoff/             local only (gitignored): WealthLedger-Handoff-vN.md for starting a new chat
 ```
 
 ### The files in js/app/
