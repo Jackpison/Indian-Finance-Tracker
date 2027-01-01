@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sets the version everywhere. Usage: scripts/bump.sh 1.1.0
-# Then edit CHANGELOG.md, commit, and tag:  git tag v1.1.0 && git push origin vX.Y.Z
+# Then edit CHANGELOG.md, check, test, commit and push. The tag is made on GitHub.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 V="${1:?usage: scripts/bump.sh X.Y.Z}"

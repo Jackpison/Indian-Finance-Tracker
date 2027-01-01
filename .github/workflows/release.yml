@@ -73,7 +73,7 @@ jobs:
             echo
             echo "- **From the app:** Settings, Updates and help, Update now."
             echo "- **cPanel / any host:** download \`wealth-ledger-v$V.zip\`, upload it to your site folder and extract over the old files. Your data lives in the browser and is not touched."
-            echo "- **Desktop** (added a few minutes after the release): \`-windows-setup.exe\` or \`-windows-portable.exe\`, \`-mac-arm64.dmg\` (Apple silicon) or \`-mac-x64.dmg\`, \`-linux.AppImage\` or \`-linux.deb\`. They are not code signed, so Windows and macOS ask you to confirm once."
+            echo "- **Desktop** (added a few minutes after the release): \`-windows-setup.exe\` or \`-windows-portable.exe\`, \`-linux.AppImage\` or \`-linux.deb\`. They are not code signed, so Windows asks you to confirm once. On a Mac, install the site from the browser."
             echo "- **Phone, tablet or browser:** open your site and choose Install app (Settings, General)."
             echo "- **Automatic:** FTPS deploys and the one-click \`update.php\` are described in the [README](https://github.com/$REPO#updating)."
             echo
@@ -115,8 +115,9 @@ jobs:
           # index.html is uploaded last by the action's diffing; version.json changes with every release,
           # which is how open browser tabs learn there is an update.
 
-  # Desktop apps (Windows .exe, Mac .dmg, Linux AppImage/.deb) built from the same files and added to the release.
-  # They are not code signed: Windows shows "unknown publisher" and macOS asks you to allow the app once.
+  # Desktop apps (Windows .exe, Linux AppImage/.deb) built from the same files and added to the release.
+  # They are not code signed: Windows shows "unknown publisher" once. No Mac build: GitHub had no free Mac machine three times in a
+  # row, and nobody needs it. On a Mac the site can be installed from the browser.
   desktop:
     needs: release
     permissions:
@@ -124,7 +125,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -146,7 +147,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ needs.release.outputs.version }}
         run: |
-          FILES=$(find desktop/dist -maxdepth 1 -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' \))
+          FILES=$(find desktop/dist -maxdepth 1 -type f \( -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' \))
           echo "$FILES"
           [ -n "$FILES" ] || { echo "::error::No installers were built"; exit 1; }
           gh release upload "$TAG" $FILES --clobber

@@ -38,7 +38,7 @@ Import bank, card and mutual fund statements. See what you have, where it goes, 
 - **Private.** Statements are read inside your browser and stored encrypted with your passcode. The app talks to no other company.
 - **Made for Indian families.** Lakhs and crores, financial years, UPI payees, PPF, NPS, Sukanya Samriddhi, FDs, and one view per person.
 - **Honest numbers.** It checks files against their own running balance, shows which months are missing, and opens the payments behind every total.
-- **Simple to run.** Plain files on any web host, or an app for Windows, Mac and Linux. No database.
+- **Simple to run.** Plain files on any web host, or an app for Windows and Linux. No database.
 
 ## Features
 
@@ -108,10 +108,9 @@ Installers are added to every [release](../../releases/latest) a few minutes aft
 | System | File |
 |---|---|
 | Windows | `-windows-setup.exe`, or `-windows-portable.exe` without installing |
-| Mac | `-mac-arm64.dmg` (Apple silicon) or `-mac-x64.dmg` (Intel) |
 | Linux | `-linux.AppImage` or `-linux.deb` |
 
-They are not code signed, so Windows and macOS ask you to confirm once. The desktop app keeps its own data. Move it with a backup file, or turn on sync and type your site's address in Settings, Backup and sync.
+They are not code signed, so Windows asks you to confirm once. On a Mac, open your site and install it from the browser (Chrome: **Install app**, Safari: File, **Add to Dock**). The desktop app keeps its own data. Move it with a backup file, or turn on sync and type your site's address in Settings, Backup and sync.
 
 ### On your phone
 

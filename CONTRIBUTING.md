@@ -22,6 +22,7 @@ npm test                         # every test file, several at a time (some need
 ```
 
 ## Releasing
-`scripts/bump.sh X.Y.Z`, add a `## [X.Y.Z]` section to `CHANGELOG.md`, run `npm test`, commit, push to `main`, then tag
-`vX.Y.Z` in GitHub. The release workflow builds `wealth-ledger-vX.Y.Z.zip` and publishes `update.php` next to it.
+`scripts/bump.sh X.Y.Z`, add a `## [X.Y.Z]` section to `CHANGELOG.md`, run `npm run check` and `npm test`, commit,
+push to `main`, then tag `vX.Y.Z` in GitHub. The release workflow builds `wealth-ledger-vX.Y.Z.zip` (the updater is inside it) and
+adds the Windows and Linux installers a few minutes later.
 See `docs/NOTES.md` for how things are built and why.

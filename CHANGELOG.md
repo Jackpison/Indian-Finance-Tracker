@@ -3,6 +3,8 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- No more Mac installers: GitHub had no free Mac machine to build them. On a Mac, install the site from the browser.
 
 ## [0.11.1] - 2026-12-28
 ### Added

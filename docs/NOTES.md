@@ -8,7 +8,7 @@ on facts instead of guesses. Newest findings first in each section. No real pers
 - Vanilla JS/CSS, no build step. Strict CSP, nothing third-party, fonts, pdf.js and SheetJS are vendored.
 - The data is the user's family finances, so accuracy matters more than speed. Reproduce a reported problem with
   fictional data first, fix it, add a test, then release.
-- Every release: `scripts/bump.sh`, changelog section, `npm test`, push to `main`; the user tags it in the GitHub UI.
+- The steps of a release, and the checks before saying that one is ready, are in `CLAUDE.md`.
 - Real statements the user attaches are read locally, never committed, and deleted afterwards.
 - Borrowed from the user's other projects (Homebase-Hub, Trading-Bot, Market-Prism): a handoff file per major change,
   this notes file, guarded PHP data files, an install gated by the app's own login, a recovery key, lockout on wrong
@@ -30,7 +30,8 @@ deploy/hosting/      .htaccess, nginx, Caddy, Docker, Netlify, Vercel
 deploy/php/          sync.php (encrypted sync), update.php (one-click updater), update.config.example.php (legacy)
 desktop/             Electron wrapper (main.js, preload.js, serve.js, prepare.js); builds in release.yml
 scripts/             bump.sh (version everywhere), make-zip.sh (release ZIP), make-icons.js, lint.js, check-versions.sh, check-source.sh
-tests/               run.js runs them all; lib.js helpers, demo-data.js (fictional family), speed.js (benchmark, not in npm test)
+tests/               run.js runs them all; lib.js helpers, demo-data.js (fictional family), speed.js (benchmark) and pages.js
+                     (pictures of every page) are not in npm test
 samples/             fictional statements
 docs/                this file, README screenshots
 handoff/             local only (gitignored): WealthLedger-Handoff-vN.md for starting a new chat
@@ -145,7 +146,8 @@ loaded before it (functions may use all of them). `scripts/lint.js` checks the f
 - **Desktop** (`desktop/`): Electron, `app://` scheme registered secure (so WebCrypto and IndexedDB work), sandboxed window,
   context isolation, no remote content. Its only outside call is `sync.php` on the address typed in Settings, made by the main
   process (the page keeps `connect-src 'self'`). Updates are new installers; there is no self-update. Not code signed.
-  Checked under Xvfb: loads, creates a passcode, data survives a restart. Builds for Windows and Mac run only in CI.
+  Checked under Xvfb: loads, creates a passcode, data survives a restart. The Windows build runs only in CI. There is no Mac build: GitHub had no free Mac machine for
+  0.11.0 and 0.11.1, and the user chose to skip it.
 - **Shared files:** the manifest offers `share_target` (Android) and `file_handlers` (desktop). `sw.js` parks a shared file in the
   `pf-shared` cache; the app reads and deletes it on load, before unlocking, and holds it in memory until the passcode is in.
 - **Install app:** the manifest has 192, 512 and maskable icons (Chrome needs them); `beforeinstallprompt` is kept and offered
@@ -166,4 +168,4 @@ loaded before it (functions may use all of them). `scripts/lint.js` checks the f
 
 - Broker statements for shares, NSDL/CDSL statements, and checking the fund statement reader against real files (needs redacted
   samples). A draggable Overview: the user does not want it.
-- Untested on real devices: the offline copy on a phone, FTPS deploy, the Windows and Mac installers.
+- Untested on real devices: the offline copy on a phone, FTPS deploy, the Windows installer.

@@ -61,7 +61,7 @@ ${part(
 <li>Optional: <b>Directory Privacy</b> puts a second password in front of the folder.</li></ol>`
 )}
 ${part('Updating', p('With sync on, use <b>Update now</b> on this page. Or extract the new ZIP over the old files. Your data is never touched.'))}
-${part('On a computer', p('Installers for Windows, Mac and Linux are attached to every release. The desktop app keeps its own data: move it with a backup file, or connect it to your site under Backup and sync.'))}
+${part('On a computer', p('Installers for Windows and Linux are attached to every release. On a Mac, install the site from your browser. The desktop app keeps its own data: move it with a backup file, or connect it to your site under Backup and sync.'))}
 ${part('Other hosts', p('Docker, nginx, Caddy, Netlify, Vercel, Cloudflare Pages and GitHub Pages work too. Ready-made files are in the <code>deploy/hosting</code> folder of the project. Sync and updating from the app need PHP; the rest does not.'))}
 <div class="acts"><button class="btn primary" data-act="close">Done</button></div>`);
 }

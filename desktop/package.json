@@ -60,20 +60,6 @@
     "portable": {
       "artifactName": "wealth-ledger-v${version}-windows-portable.${ext}"
     },
-    "mac": {
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        }
-      ],
-      "category": "public.app-category.finance",
-      "identity": null,
-      "artifactName": "wealth-ledger-v${version}-mac-${arch}.${ext}"
-    },
     "linux": {
       "target": [
         "AppImage",
@@ -89,8 +75,7 @@
       "runAsNode": false,
       "enableNodeOptionsEnvironmentVariable": false,
       "enableNodeCliInspectArguments": false,
-      "onlyLoadAppFromAsar": true,
-      "resetAdHocDarwinSignature": true
+      "onlyLoadAppFromAsar": true
     },
     "publish": null
   },

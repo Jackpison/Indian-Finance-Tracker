@@ -4,7 +4,7 @@ const fs = require('fs'),
   os = require('os'),
   path = require('path'),
   { spawn } = require('child_process');
-const HELPERS = ['run', 'lib', 'demo-data', 'screenshots', 'speed'],
+const HELPERS = ['run', 'lib', 'demo-data', 'screenshots', 'speed', 'pages'],
   FIRST = ['e2e', 'a11y', 'sync', 'features']; // the longest ones, so the end is not spent waiting for them
 const all = fs
   .readdirSync(__dirname)
