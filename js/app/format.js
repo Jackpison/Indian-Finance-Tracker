@@ -4,6 +4,11 @@
 /* ---------- formatting ---------- */
 const nfs = {},
   locOf = c => (c === 'INR' ? 'en-IN' : undefined);
+/** One minus sign everywhere, and never on a zero. */
+const minus = (n, f) => {
+  const s = f.format(Math.abs(n));
+  return n < 0 && /[1-9]/.test(s) ? '−' + s : s;
+};
 /** dec: decimals. c: currency, the home currency unless given. */
 function money(n, dec = 0, c = S.cur) {
   if (c === 'JPY') dec = 0;
@@ -11,12 +16,12 @@ function money(n, dec = 0, c = S.cur) {
   const f =
     nfs[k] ||
     (nfs[k] = new Intl.NumberFormat(locOf(c), { style: 'currency', currency: c, minimumFractionDigits: dec, maximumFractionDigits: dec }));
-  return f.format(n);
+  return minus(n, f);
 }
 const money2 = (n, c) => money(n, 2, c);
 function compact(n, cu = S.cur) {
   const a = Math.abs(n),
-    s = n < 0 ? '-' : '';
+    s = n < 0 ? '−' : '';
   if (cu === 'INR') {
     const u = a >= 1e7 ? [a / 1e7, 'Cr'] : a >= 1e5 ? [a / 1e5, 'L'] : a >= 1e3 ? [a / 1e3, 'K'] : [a, ''];
     return s + '₹' + +u[0].toFixed(u[0] < 10 && u[1] ? 1 : 0) + u[1];
@@ -24,10 +29,12 @@ function compact(n, cu = S.cur) {
   const f =
     nfs['c' + cu] ||
     (nfs['c' + cu] = new Intl.NumberFormat(undefined, { style: 'currency', currency: cu, notation: 'compact', maximumFractionDigits: 1 }));
-  return f.format(n);
+  return minus(n, f);
 }
 const sgn = (n, f = money) => (n < 0 ? '−' : '+') + f(Math.abs(n));
 const fd = (s, y = true) => dt(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', ...(y ? { year: 'numeric' } : {}) });
+/** Short month names as dates show them, January first. */
+const MONS = Array.from({ length: 12 }, (_, i) => new Date(2026, i, 1).toLocaleDateString('en-IN', { month: 'short' }));
 /** 1–22 Nov 2026, or 1 Oct – 22 Nov 2026 */
 const fspan = (a, b) =>
   a === b ? fd(a) : a.slice(0, 7) === b.slice(0, 7) ? `${+a.slice(8)}–${fd(b)}` : `${fd(a, a.slice(0, 4) !== b.slice(0, 4))} – ${fd(b)}`;

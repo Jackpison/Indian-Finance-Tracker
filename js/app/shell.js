@@ -216,7 +216,9 @@ function renderChrome() {
       ['overview', 'ana', 'tx', 'cards'].includes(S.view) && bounds() && !(S.view === 'ana' && ['years', 'people', 'tax'].includes(S.ana));
   {
     const h = S.view === 'settings' ? null : HEAD[S.view];
-    $('#ptitle').innerHTML = h ? `<h1>${h[0]}</h1><span>${h[1]}</span>` : '<b class="pt">Settings</b>';
+    $('#ptitle').innerHTML = h
+      ? `<h1>${h[0].replace(' and imports', '<i class="lng"> and imports</i>')}</h1><span>${h[1]}</span>`
+      : '<b class="pt">Settings</b>';
   }
   const rg = per ? getRange() : null,
     canB = rg && S.range !== 'all' && rg.from > rg.mn;

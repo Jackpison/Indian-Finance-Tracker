@@ -196,7 +196,7 @@ function updView() {
             'server',
             '#E8792B',
             'One-time setup on your site',
-            `${web ? 'This site has no updater yet: <code>update.php</code> is missing.' : 'Updates only work on a site opened over http(s).'} It is in the release ZIP. Upload it next to <code>index.html</code>, or into the <code>server</code> folder, and press Check now.`,
+            `${web ? 'This site has no updater yet: <code>update.php</code> is missing.' : 'Updates only work on a site opened over http(s), with <code>update.php</code> on it.'} That file is in the release ZIP. Upload it next to <code>index.html</code>, or into the <code>server</code> folder, and press Check now.`,
             ''
           )
         : '');

@@ -29,7 +29,7 @@ function spark(v, col, w = 110, h = 34) {
   const mx = Math.max(...v),
     mn = Math.min(...v),
     sp = mx - mn || 1;
-  const pts = v.map((x, i) => [2 + (i * (w - 4)) / (v.length - 1), h - 4 - ((x - mn) / sp) * (h - 8)]);
+  const pts = v.map((x, i) => [2 + (i * (w - 4)) / (v.length - 1), mx === mn && mx ? h / 2 : h - 4 - ((x - mn) / sp) * (h - 8)]);
   const l = pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
   const e = pts[pts.length - 1];
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polygon points="2,${h} ${l} ${w - 2},${h}" fill="${col}" fill-opacity=".14"/><polyline points="${l}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${e[0]}" cy="${e[1]}" r="3" fill="${col}"/></svg>`;

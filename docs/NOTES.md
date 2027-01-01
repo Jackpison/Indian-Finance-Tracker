@@ -31,7 +31,7 @@ deploy/php/          sync.php (encrypted sync), update.php (one-click updater), 
 desktop/             Electron wrapper (main.js, preload.js, serve.js, prepare.js); builds in release.yml
 scripts/             bump.sh (version everywhere), make-zip.sh (release ZIP), make-icons.js, lint.js, check-versions.sh, check-source.sh
 tests/               run.js runs them all; lib.js helpers, demo-data.js (fictional family), speed.js (benchmark) and pages.js
-                     (pictures of every page) are not in npm test
+                     (pictures of every page, settings section and dialog) are not in npm test
 samples/             fictional statements
 docs/                this file, README screenshots
 handoff/             local only (gitignored): WealthLedger-Handoff-vN.md for starting a new chat
@@ -79,6 +79,11 @@ loaded before it (functions may use all of them). `scripts/lint.js` checks the f
 - Amounts are stored to the paisa. Transactions and account rows show `.00`; Overview keeps whole rupees.
 - `memo(fn)` caches per data revision (`S._rv`); anything that changes data must go through `save()`.
 - `mark(label)` keeps one whole snapshot in memory before a large change, `undo()` puts it back. Lost on reload by design.
+
+- **Cards on a page:** a title, one line under it that explains it (`.cs`), and on the right only a button, a switch or a legend.
+  `acard()` draws them in Analytics. A card with nothing to say is left out or joined with its neighbour, not shown empty.
+- **Colours in charts:** income and money kept are green, spending is red, investments are blue.
+- `money()` and `compact()` write a real minus sign (−). Month names come from `MONS`, so they match the dates.
 
 ## Money rules (js/engine.js)
 

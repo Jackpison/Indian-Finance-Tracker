@@ -1,7 +1,7 @@
 /* Constants, the state S and its shape. */
 'use strict';
 
-const VERSION = '0.11.1'; /* keep in sync with version.json and package.json: run scripts/bump.sh */
+const VERSION = '0.11.2'; /* keep in sync with version.json and package.json: run scripts/bump.sh */
 const $ = (s, r = document) => r.querySelector(s);
 /* Neutralise spreadsheet formulas (=,+,-,@) and tabs/newlines in copied or exported cells. */
 const xcell = v => {

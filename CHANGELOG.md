@@ -3,8 +3,24 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.11.2] - 2027-01-01
 ### Changed
+- **Overview:** equal payments to one payee, such as the rent, share a line in Largest payments, so others are seen too.
+- **Analytics:** every card explains itself under its title. "From income to where it went" shows an amount for every band. In "Who you paid" every tile has a name, and the small payees share one tile. Each category shows its share of the year. Habits has no empty cards any more.
+- **Colours:** money kept is green and money invested is blue in every chart.
+- **Vault:** an icon for each kind of item.
+- **Phones:** the spending calendar opens at the newest days, import history is a readable list instead of a cut-off table, and the filter fields no longer stick out of their box.
 - No more Mac installers: GitHub had no free Mac machine to build them. On a Mac, install the site from the browser.
+### Fixed
+- A past year whose statements start later was called "so far". It now says from which month it counts.
+- Accounts said a bank account had no balance when it was a card, and its chart named a line that was not there.
+- "The next 30 days" showed 31.
+- A steady amount was drawn at the bottom of its small chart, as if it were nothing.
+- Days after your last statement look different from days without spending.
+- Negative amounts use the same minus sign everywhere, and September is written the same way everywhere.
+- While checking a long import, rows no longer show under the buttons at the bottom.
+- Bars, amounts and buttons line up on Cards, Accounts and Sort payments.
 
 ## [0.11.1] - 2026-12-28
 ### Added

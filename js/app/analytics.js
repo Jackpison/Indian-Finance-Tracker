@@ -111,8 +111,9 @@ function fyComplete(fy) {
 }
 const seg = (act, opts, cur) =>
   `<div class="segc">${opts.map(([v, l]) => `<button class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}" data-act="${act}" data-v="${v}">${l}</button>`).join('')}</div>`;
-const acard = (cls, title, right, body) =>
-  `<section class="card ${cls}"><div class="ch"><h2 class="h">${title}</h2>${right || ''}</div>${body}</section>`;
+/** A card: title, a line that explains it, what stands on the right (a legend or a switch), the content. */
+const acard = (cls, title, sub, right, body) =>
+  `<section class="card ${cls}"><div class="ch"><div><h2 class="h">${title}</h2>${sub ? `<div class="cs">${sub}</div>` : ''}</div>${right}</div>${body}</section>`;
 const ticksX = (keys, W, m) => {
   const N = keys.length,
     band = (W - m.l - m.r) / Math.max(1, N - 1);
@@ -149,7 +150,7 @@ function peopleCats(rows, keys) {
     .filter(x => x[1].t > 0)
     .sort((a, b) => b[1].t - a[1].t);
   if (!L.length) return '';
-  return `<section class="card s12"><div class="ch"><div><h2 class="h">Who spends on what</h2><div class="cs">The same ${keys.length} months. The bar shows how each category splits between you.</div></div></div><div class="scroll"><table class="tbl"><thead><tr><th>Category</th><th class="wbar"></th>${R.map(m => `<th class="r"><span class="dot" style="--c:${m.color}"></span> ${esc(m.name)}</th>`).join('')}<th class="r">Together</th></tr></thead><tbody>${L.map(([c, e]) => `<tr><td>${esc(c)}</td><td class="wbar"><span class="split3 sm">${R.map(m => ((e[m.id] || 0) > 0 ? `<i style="width:${(e[m.id] / e.t) * 100}%;background:${m.color}"></i>` : '')).join('')}</span></td>${R.map(m => `<td class="r num">${e[m.id] ? money(e[m.id]) : '<span class="faint">—</span>'}</td>`).join('')}<td class="r num"><b>${money(e.t)}</b></td></tr>`).join('')}</tbody></table></div></section>`;
+  return `<section class="card s12"><div class="ch"><div><h2 class="h">Who spends on what</h2><div class="cs">The same ${keys.length} months. The bar shows how each category splits between you.</div></div></div><div class="scroll"><table class="tbl"><thead><tr><th>Category</th><th class="wbar"></th>${R.map(m => `<th class="r"><span class="dot" style="--c:${m.color}"></span> ${esc(m.name)}</th>`).join('')}<th class="r">Together</th></tr></thead><tbody>${L.map(([c, e]) => `<tr><td><button class="nmb" data-act="cat" data-v="${esc(c)}">${catTile(c, 'xs')}${esc(c)}</button></td><td class="wbar"><span class="split3 sm">${R.map(m => ((e[m.id] || 0) > 0 ? `<i style="width:${(e[m.id] / e.t) * 100}%;background:${m.color}"></i>` : '')).join('')}</span></td>${R.map(m => `<td class="r num">${e[m.id] ? money(e[m.id]) : '<span class="faint">—</span>'}</td>`).join('')}<td class="r num"><b>${money(e.t)}</b></td></tr>`).join('')}</tbody></table></div></section>`;
 }
 function anaPeople(rg) {
   const to = rg.end,
@@ -164,8 +165,7 @@ function anaPeople(rg) {
     })
     .filter(r => r.tot || r.inc);
   if (!rows.length) return empty('No transactions to compare yet.');
-  const mx = Math.max(1, ...rows.flatMap(r => r.sp));
-  return `<div class="grid"><section class="card s12"><div class="ch"><div><h2 class="h">By person, last ${keys.length} months</h2><div class="cs">Transfers between your own accounts are left out. Savings rate is income minus spending, as a share of income.</div></div></div><div class="scroll"><table class="tbl"><thead><tr><th>Person</th>${keys.map(k => `<th class="r">${mon(k).split(' ')[0]}</th>`).join('')}<th class="r">Spent</th><th class="r">Income</th><th class="r">Savings rate</th></tr></thead><tbody>${rows.map(r => `<tr><td>${ownTag(r.m.id)}</td>${r.sp.map(v => `<td class="r num" title="${money2(v)}"><span class="mbar" style="--h:${Math.round((v / mx) * 100)}%"></span>${compact(v)}</td>`).join('')}<td class="r num">${money(r.tot)}</td><td class="r num">${money(r.inc)}</td><td class="r num ${r.rate == null ? 'faint' : r.rate >= 0 ? 'in' : 'out'}">${r.rate == null ? '—' : r.rate.toFixed(0) + '%'}</td></tr>`).join('')}</tbody></table></div></section>${peopleCats(rows, keys)}</div>`;
+  return `<div class="grid"><section class="card s12"><div class="ch"><div><h2 class="h">By person, last ${keys.length} months</h2><div class="cs">Transfers between your own accounts are left out. Savings rate is income minus spending, as a share of income.</div></div></div><div class="scroll"><table class="tbl"><thead><tr><th>Person</th>${keys.map(k => `<th class="r">${mon(k).split(' ')[0]}</th>`).join('')}<th class="r">Spent</th><th class="r">Income</th><th class="r">Savings rate</th></tr></thead><tbody>${rows.map(r => `<tr><td>${ownTag(r.m.id)}</td>${r.sp.map(v => `<td class="r num" title="${money2(v)}">${compact(v)}</td>`).join('')}<td class="r num">${money(r.tot)}</td><td class="r num">${money(r.inc)}</td><td class="r num ${r.rate == null ? 'faint' : r.rate >= 0 ? 'in' : 'out'}">${r.rate == null ? '—' : r.rate.toFixed(0) + '%'}</td></tr>`).join('')}</tbody></table></div></section>${peopleCats(rows, keys)}</div>`;
 }
 function anaView() {
   const rg = getRange();
@@ -259,6 +259,7 @@ function anaTrends(rg) {
   ${acard(
     's12',
     'Spending by category over time',
+    `Month by month${monthEnd(to.slice(0, 7)) > b.mx ? '. The last month is not finished yet' : ''}`,
     seg(
       'streammode',
       [
@@ -270,9 +271,9 @@ function anaTrends(rg) {
     ),
     '<div id="ch-stream" class="chart"></div><div id="ch-stream-l" class="legend"></div>'
   )}
-  ${acard('s6', 'Kept and invested, added up', '<span class="legend"><span><i class="acc"></i>Kept as cash</span><span><i class="in"></i>Invested</span></span>', '<div id="ch-cum" class="chart"></div>')}
-  ${acard('s6', 'Share of income you keep', '<span class="legend"><span><i class="in"></i>Month</span><span><i class="acc"></i>6-month average</span></span>', '<div id="ch-rate" class="chart"></div>')}
-  ${fc ? acard('s12', 'If nothing changes, the next 3 months', '<span class="faint">From your recent months and the same months last year</span>', `<div class="outlook">${fc.map(o => `<div class="ol"><span class="sl">${o.label}</span><b class="num ${o.net >= 0 ? 'in' : 'out'}">${sgn(o.net)}</b><small>${compact(o.inc)} in · ${compact(o.sp)} out</small></div>`).join('')}</div>`) : ''}</div>`;
+  ${acard('s6', 'Kept and invested, added up', 'The total since the first month shown', '<span class="legend"><span><i class="in"></i>Kept as cash</span><span><i class="acc"></i>Invested</span></span>', '<div id="ch-cum" class="chart"></div>')}
+  ${acard('s6', 'Share of income you keep', 'What is left after spending', '<span class="legend"><span><i class="in"></i>Month</span><span><i class="acc"></i>6-month average</span></span>', '<div id="ch-rate" class="chart"></div>')}
+  ${fc ? acard('s12', 'If nothing changes, the next 3 months', 'From your recent months and the same months last year', '', `<div class="outlook">${fc.map(o => `<div class="ol"><span class="sl">${o.label}</span><b class="num ${o.net >= 0 ? 'in' : 'out'}">${sgn(o.net)}</b><small>${compact(o.inc)} in · ${compact(o.sp)} out</small></div>`).join('')}</div>`) : ''}</div>`;
 }
 
 /* ===== Sprees: short bursts far above normal, and what sits above your usual month ===== */
@@ -315,8 +316,7 @@ function anaSpree(rg, cur) {
     hab = Object.entries(c1)
       .map(([k, e]) => ({ k, ...e, p: c0 && c0[k] ? c0[k].n : 0, pv: c0 && c0[k] ? c0[k].v : 0 }))
       .filter(x => x.n >= 3)
-      .sort((a, b) => (c0 ? b.v - b.pv - (a.v - a.pv) : b.v - a.v))
-      .slice(0, 8);
+      .sort((a, b) => (c0 ? b.v - b.pv - (a.v - a.pv) : b.v - a.v));
   const vr = V
       ? V.rows
           .filter(
@@ -344,7 +344,15 @@ function anaSpree(rg, cur) {
       : '<p class="muted">No day stands far above the others. Pick a longer period to look further back.</p>'
   }</section>
   ${V ? `<section class="card s6"><div class="ch"><div><h2 class="h">Above your usual ${V.partial ? 'pace' : 'month'}</h2><div class="cs">${mFull(V.month)}${V.partial ? ` up to ${fd(b.mx, false)}` : ''} against the middle of the ${V.n} months before. The band is your normal range.</div></div></div><div class="rows">${vr.map(r => `<button class="crow" data-act="catm" data-v="${esc(r.c)}" data-m="${V.month}">${catTile(r.c)}<span class="nm">${esc(r.c)}</span><span class="num">${money(r.now)}</span><span class="cbar band" style="--c:${CC[r.c]}"><s style="left:${(Math.max(0, r.lo) / vmx) * 100}%;width:${((r.hi - Math.max(0, r.lo)) / vmx) * 100}%"></s><i style="width:${(r.now / vmx) * 100}%"></i><u style="left:${(r.usual / vmx) * 100}%"></u></span><small>${r.usual ? `usually ${money(r.usual)} for the whole month` : 'you do not usually spend on this'}${V.partial && r.usual ? (r.now > r.usual ? ` · already ${compact(r.now - r.usual)} over` : ' · ahead of pace') : r.usual ? ` · ${compact(r.now - r.usual)} over` : ''}</small></button>`).join('') || '<p class="muted">Nothing is above your usual. Well done.</p>'}</div></section>` : ''}
-  <section class="card ${V ? 's6' : 's12'}"><div class="ch"><div><h2 class="h">${c0 ? 'Places you go more' : 'Places you go often'}</h2><div class="cs">${c0 ? `Payments and money compared with ${prevTxt(rg)}` : 'Three or more payments in this period'}</div></div></div><div class="rows">${hab.map(h => `<button class="lr lb" data-act="payee" data-v="${esc(h.k)}">${catTile(h.cat)}<span class="lm"><b class="ln">${esc(pretty(h.k))}</b><span class="lsub">${plur(h.n, 'time')}${c0 ? ` · before: ${h.p || 'none'}` : ''} · ${money(h.v / h.n)} each time</span></span><span class="num">${money(h.v)}${c0 ? `<small class="${h.v > h.pv ? 'out' : 'in'}">${sgn(h.v - h.pv, compact)}</small>` : ''}</span></button>`).join('') || '<p class="muted">No payee with three or more payments.</p>'}</div></section></div>`;
+  <section class="card ${V ? 's6' : 's12'}"><div class="ch"><div><h2 class="h">${c0 ? 'Places you go more' : 'Places you go often'}</h2><div class="cs">${c0 ? `Payments and money compared with ${prevTxt(rg)}` : 'Three or more payments in this period'}</div></div></div><div class="rows">${
+    hab
+      .slice(0, V ? Math.max(4, Math.min(8, vr.length + 1)) : 8)
+      .map(
+        h =>
+          `<button class="lr lb" data-act="payee" data-v="${esc(h.k)}">${catTile(h.cat)}<span class="lm"><b class="ln">${esc(pretty(h.k))}</b><span class="lsub">${plur(h.n, 'time')}${c0 ? ` · before: ${h.p || 'none'}` : ''} · ${money(h.v / h.n)} each time</span></span><span class="num">${money(h.v)}${c0 ? `<small class="${h.v > h.pv ? 'out' : 'in'}">${sgn(h.v - h.pv, compact)}</small>` : ''}</span></button>`
+      )
+      .join('') || '<p class="muted">No payee with three or more payments.</p>'
+  }</div></section></div>`;
 }
 function forecast() {
   const ms = MS(),
@@ -397,12 +405,12 @@ function streamChart(el, keys, ms, mode) {
     top = all.slice(0, 8),
     rest = all.slice(8),
     names = [...top];
-  if (rest.length) names.push('Other categories');
+  if (rest.length) names.push('Smaller ones');
   let vals = names.map(n =>
     keys.map(k => {
       const e = ms[k];
       if (!e) return 0;
-      return n === 'Other categories' ? rest.reduce((a, c) => a + Math.max(0, e.cats[c] || 0), 0) : Math.max(0, e.cats[n] || 0);
+      return n === 'Smaller ones' ? rest.reduce((a, c) => a + Math.max(0, e.cats[c] || 0), 0) : Math.max(0, e.cats[n] || 0);
     })
   );
   const sumAt = i => vals.reduce((a, v) => a + v[i], 0),
@@ -438,7 +446,7 @@ function streamChart(el, keys, ms, mode) {
     id = 'sg' + uid();
   let s = `<svg class="reveal" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spending by category over time"><defs>${names
     .map((n, j) => {
-      const c = n === 'Other categories' ? '#98A2B3' : cc(n);
+      const c = n === 'Smaller ones' ? '#98A2B3' : cc(n);
       return `<linearGradient id="${id}${j}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".88"/><stop offset="1" stop-color="${c}" stop-opacity=".78"/></linearGradient>`;
     })
     .join('')}</defs>`;
@@ -463,7 +471,7 @@ function streamChart(el, keys, ms, mode) {
       rows
         .map(
           r =>
-            `<span style="color:${r[0] === 'Other categories' ? '#98A2B3' : cc(r[0])}">●</span> ${esc(r[0])} ${mode === 'pct' ? r[1].toFixed(0) + '%' : compact(r[1])}`
+            `<span style="color:${r[0] === 'Smaller ones' ? '#98A2B3' : cc(r[0])}">●</span> ${esc(r[0])} ${mode === 'pct' ? r[1].toFixed(0) + '%' : compact(r[1])}`
         )
         .join('<br>') +
       `<br><b>Total ${money(totals[i])}</b>`;
@@ -472,9 +480,7 @@ function streamChart(el, keys, ms, mode) {
   el.innerHTML = s + '</svg>';
   const lg = document.getElementById('ch-stream-l');
   if (lg)
-    lg.innerHTML = names
-      .map(n => `<span><i style="background:${n === 'Other categories' ? '#98A2B3' : cc(n)}"></i>${esc(n)}</span>`)
-      .join('');
+    lg.innerHTML = names.map(n => `<span><i style="background:${n === 'Smaller ones' ? '#98A2B3' : cc(n)}"></i>${esc(n)}</span>`).join('');
 }
 function cumChart(el, keys, ms) {
   const W = Math.max(300, el.clientWidth),
@@ -504,11 +510,11 @@ function cumChart(el, keys, ms) {
     x = i => m.l + (i * (W - m.l - m.r)) / (N - 1),
     y = v => m.t + (H - m.t - m.b) * (1 - (v - ymin) / (ymax - ymin)),
     id = 'cg' + uid();
-  let s = `<svg class="reveal" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".38"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>`;
+  let s = `<svg class="reveal" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--in)" stop-opacity=".3"/><stop offset="1" stop-color="var(--in)" stop-opacity="0"/></linearGradient></defs>`;
   s += gridY(ax.ticks, y, m.l, W - m.r);
   const PA = A.map((v, i) => [x(i), y(v)]),
     PB = B.map((v, i) => [x(i), y(v)]);
-  s += `<path d="M${PA[0][0]},${y(0)}L${PA[0][0]},${PA[0][1]}${mono(PA)}L${PA[N - 1][0]},${y(0)}Z" fill="url(#${id})"/><path d="M${PA[0][0]},${PA[0][1]}${mono(PA)}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/><path d="M${PB[0][0]},${PB[0][1]}${mono(PB)}" fill="none" stroke="var(--in)" stroke-width="2.4" stroke-linecap="round"/>`;
+  s += `<path d="M${PA[0][0]},${y(0)}L${PA[0][0]},${PA[0][1]}${mono(PA)}L${PA[N - 1][0]},${y(0)}Z" fill="url(#${id})"/><path d="M${PA[0][0]},${PA[0][1]}${mono(PA)}" fill="none" stroke="var(--in)" stroke-width="2.4" stroke-linecap="round"/><path d="M${PB[0][0]},${PB[0][1]}${mono(PB)}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>`;
   s += `<g transform="translate(0,${H - 9})">${ticksX(keys, W, m)}</g><line class="guide" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}"/>`;
   const band = (W - m.l - m.r) / (N - 1);
   keys.forEach((k, i) => {
@@ -587,7 +593,8 @@ function anaCats(rg, cur) {
   const mk = lastMonths(24),
     M = MS(),
     vsY = fys.length > 1 && fyComplete(latest),
-    vsG = done.length >= 2;
+    vsG = done.length >= 2,
+    allL = cats.reduce((a, c) => a + Math.max(0, ft[latest].cats[c] || 0), 0);
   const rows = cats
     .map(c => {
       const at = f => Math.max(0, ft[f].cats[c] || 0),
@@ -598,13 +605,13 @@ function anaCats(rg, cur) {
       return `<tr><td><button class="nmb" data-act="cat" data-v="${esc(c)}">${catTile(c, 'xs')}${esc(c)}</button></td><td class="wide">${spark(
         mk.map(k => Math.max(0, (M[k] && M[k].cats[c]) || 0)),
         cc(c)
-      )}</td><td class="r num">${money(at(latest))}</td>${vsY ? `<td class="r num">${prev ? dChip(at(latest), prev, true) : '—'}</td>` : ''}${vsG ? `<td class="r num ${cg == null ? 'faint' : cg > 8 ? 'out' : cg < 0 ? 'in' : ''}">${cg == null ? '—' : (cg >= 0 ? '+' : '') + cg.toFixed(1) + '%'}</td>` : ''}</tr>`;
+      )}</td><td class="r num">${money(at(latest))}</td><td class="r num muted wide">${at(latest) ? share(at(latest), allL) : '—'}</td>${vsY ? `<td class="r num">${prev ? dChip(at(latest), prev, true) : '—'}</td>` : ''}${vsG ? `<td class="r num ${cg == null ? 'faint' : cg > 8 ? 'out' : cg < 0 ? 'in' : ''}">${cg == null ? '—' : (cg >= 0 ? '+' : '') + cg.toFixed(1) + '%'}</td>` : ''}</tr>`;
     })
     .join('');
-  return `<div class="grid">${acard('s12', 'From income to where it went', '<span class="faint">Hover a band for the exact amount</span>', '<div id="ch-sank" class="chart"></div>')}
-  ${acard('s7', 'Who you paid', '<span class="faint">Bigger tile, more money. Click one to see its payments</span>', '<div id="ch-tree" class="chart tree"></div>')}
-  ${acard('s5', 'What changed', rg.prevOk ? `<span class="faint">against ${prevTxt(rg)}</span>` : '', `<div class="rows">${!rg.prevOk ? '<div class="muted">' + (rg.late ? lateTxt(rg.late) + '. Import the latest statements to compare.' : 'There is no complete earlier period to compare with. Pick a shorter one.') + '</div>' : mv.map(x => `<button class="crow" data-act="cat" data-v="${esc(x.n)}">${catTile(x.n)}<span class="nm">${esc(x.n)}</span><span class="num ${x.d > 0 ? 'out' : 'in'}">${sgn(x.d, compact)}</span><span class="cbar" style="--c:${x.d > 0 ? 'var(--out)' : 'var(--in)'}"><i style="width:${(Math.abs(x.d) / mx) * 100}%"></i></span><small>${compact(x.p)} before, ${compact(x.c)} now</small></button>`).join('') || '<div class="muted">Not enough data.</div>'}</div>`)}
-  ${acard('s12', vsG ? 'Category growth by financial year' : 'Every category this financial year', !vsG ? '<span class="faint">A yearly growth rate shows after two full financial years</span>' : `<span class="faint">Growth is the yearly rate across ${done.length} full years</span>`, `<div class="scroll"><table class="tbl"><thead><tr><th>Category</th><th class="wide">${mk.length > 1 ? `Last ${mk.length} months` : ''}</th><th class="r">${fyLabel(latest)}${fyComplete(latest) ? '' : ' so far'}</th>${vsY ? '<th class="r">vs last year</th>' : ''}${vsG ? '<th class="r">Growth a year</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>`)}</div>`;
+  return `<div class="grid">${acard('s12', 'From income to where it went', 'Point at a band for the exact amount', '', '<div id="ch-sank" class="chart"></div>')}
+  ${acard('s7', 'Who you paid', 'Bigger tile, more money. Click one to see its payments', '', '<div id="ch-tree" class="chart tree"></div>')}
+  ${acard('s5', 'What changed', rg.prevOk ? `Against ${prevTxt(rg)}` : '', '', `<div class="rows">${!rg.prevOk ? '<div class="muted">' + (rg.late ? lateTxt(rg.late) + '. Import the latest statements to compare.' : 'There is no complete earlier period to compare with. Pick a shorter one.') + '</div>' : mv.map(x => `<button class="crow" data-act="cat" data-v="${esc(x.n)}">${catTile(x.n)}<span class="nm">${esc(x.n)}</span><span class="num ${x.d > 0 ? 'out' : 'in'}">${sgn(x.d, compact)}</span><span class="cbar" style="--c:${x.d > 0 ? 'var(--out)' : 'var(--in)'}"><i style="width:${(Math.abs(x.d) / mx) * 100}%"></i></span><small>${compact(x.p)} before, ${compact(x.c)} now</small></button>`).join('') || '<div class="muted">Not enough data.</div>'}</div>`)}
+  ${acard('s12', vsG ? 'Category growth by financial year' : 'Every category this financial year', !vsG ? 'A yearly growth rate shows after two full financial years' : `Growth is the yearly rate across ${done.length} full years`, '', `<div class="scroll"><table class="tbl"><thead><tr><th>Category</th><th class="wide">${mk.length > 1 ? `Last ${mk.length} months` : ''}</th><th class="r">${fyLabel(latest)} ${fyGap(latest)}</th><th class="r wide">Share</th>${vsY ? '<th class="r">vs last year</th>' : ''}${vsG ? '<th class="r">Growth a year</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>`)}</div>`;
 }
 function sankey(el, cur) {
   const c = sums(cur),
@@ -613,7 +620,7 @@ function sankey(el, cur) {
   const W0 = Math.max(340, el.clientWidth),
     R = spend.slice(0, 8).map(([n, v]) => ({ n, v, c: cc(n) })),
     rest = spend.slice(8).reduce((a, x) => a + x[1], 0);
-  if (rest > 0) R.push({ n: W0 < 560 ? 'The rest' : 'Other categories', v: rest, c: '#98A2B3' });
+  if (rest > 0) R.push({ n: W0 < 560 ? 'The rest' : 'Smaller ones', v: rest, c: '#98A2B3' });
   if (inv > 0) R.push({ n: 'Investments', v: inv, c: CC.Investments });
   const saved = c.inc - c.sp - Math.max(0, inv);
   if (saved > 0) R.push({ n: 'Left over', v: saved, c: '#14A870' });
@@ -631,7 +638,7 @@ function sankey(el, cur) {
   const W = W0,
     narrow = W < 560,
     ml = narrow ? 64 : 120,
-    mr = narrow ? 118 : 200,
+    mr = narrow ? 128 : 200,
     nw = 14,
     pad = 10,
     gap = 8,
@@ -688,7 +695,7 @@ function sankey(el, cur) {
   rpos.forEach(r => {
     const ty = Math.max(lt + 15, r.y + Math.max(2, r.h) / 2 + (r.h > 26 ? -2 : 4));
     lt = ty + (r.h > 26 ? 14 : 0);
-    s += `<rect x="${xr}" y="${r.y}" width="${nw}" height="${Math.max(2, r.h)}" rx="4" fill="${r.c}"/><text x="${xr + nw + 8}" y="${ty}" style="fill:var(--fg);font-weight:600;font-size:12.5px">${esc(r.n)}</text>${r.h > 26 ? `<text x="${xr + nw + 8}" y="${ty + 15}">${compact(r.v)} · ${pc(r.v, total)}%</text>` : ''}`;
+    s += `<rect x="${xr}" y="${r.y}" width="${nw}" height="${Math.max(2, r.h)}" rx="4" fill="${r.c}"/><text x="${xr + nw + 8}" y="${ty}" style="fill:var(--fg);font-weight:600;font-size:12.5px">${esc(r.n)}${r.h > 26 ? '' : `<tspan dx="6" style="fill:var(--muted);font-weight:400;font-size:11.5px">${compact(r.v)}</tspan>`}</text>${r.h > 26 ? `<text x="${xr + nw + 8}" y="${ty + 15}">${compact(r.v)} · ${pc(r.v, total)}%</text>` : ''}`;
   });
   el.innerHTML = s + '</svg>';
 }
@@ -742,26 +749,31 @@ function squarify(items, x, y, w, h) {
   return out;
 }
 function treemap(el, cur) {
-  const ms = merchants(cur).slice(0, 36);
+  const ms = merchants(cur);
   if (!ms.length) {
     el.innerHTML = '<div class="muted" style="padding:30px 0">No spending in this period.</div>';
     return;
   }
   const W = el.clientWidth,
     H = el.clientHeight || 380,
-    tiles = squarify(
-      ms.map(m => ({ v: m.sum, k: m.k, cat: m.cat, n: m.n })),
-      0,
-      0,
-      W,
-      H
-    ),
-    tot = ms.reduce((a, m) => a + m.sum, 0);
+    tot = ms.reduce((a, m) => a + m.sum, 0),
+    fits = t => t.w > (W < 400 ? 56 : W < 560 ? 66 : 78) && t.h > 36;
+  /* as many payees as can carry their name; the small ones share the last tile */
+  const lay = n => {
+    const rest = ms.slice(n),
+      L = ms.slice(0, n).map(m => ({ v: m.sum, k: m.k, cat: m.cat, n: m.n }));
+    if (rest.length) L.push({ v: rest.reduce((a, m) => a + m.sum, 0), more: rest.length, n: rest.reduce((a, m) => a + m.n, 0) });
+    return squarify(L, 0, 0, W, H);
+  };
+  let tiles;
+  for (let n = Math.min(36, ms.length); n > 2 && !(tiles && tiles.every(fits)); n--) tiles = lay(n);
+  if (!tiles || !tiles.every(fits)) tiles = lay(Math.min(12, ms.length));
+  const nameOf = t => (t.more ? `${t.more} more` : pretty(t.k));
   el.style.position = 'relative';
   el.innerHTML = tiles
     .map(
       (t, i) =>
-        `<button class="tm${t.w > 74 && t.h > 40 ? '' : ' mini'}" data-act="payee" data-v="${esc(t.k)}" ${t.w > 74 && t.h > 40 ? '' : `aria-label="${esc(pretty(t.k))} ${money(t.v)}"`} style="left:${t.x + 2}px;top:${t.y + 2}px;width:${Math.max(0, t.w - 4)}px;height:${Math.max(0, t.h - 4)}px;--c:${cc(t.cat) || '#98A2B3'};animation-delay:${i * 22}ms" data-tip="${esc(`<b>${pretty(t.k)}</b><br>${esc(t.cat)}<br>${money(t.v)} · ${t.n} payment${t.n > 1 ? 's' : ''}<br>${pc(t.v, tot)}% of this view`)}">${t.w > 74 && t.h > 40 ? `<b>${esc(pretty(t.k))}</b><span class="num">${compact(t.v)}</span>` : ''}</button>`
+        `<${t.more ? 'div' : 'button'} class="tm${fits(t) ? '' : ' mini'}" ${t.more ? '' : `data-act="payee" data-v="${esc(t.k)}"`} ${fits(t) || t.more ? '' : `aria-label="${esc(nameOf(t))} ${money(t.v)}"`} style="left:${t.x + 2}px;top:${t.y + 2}px;width:${Math.max(0, t.w - 4)}px;height:${Math.max(0, t.h - 4)}px;--c:${t.more ? '#98A2B3' : cc(t.cat)};animation-delay:${i * 22}ms" data-tip="${esc(`<b>${t.more ? plur(t.more, 'smaller payee') : nameOf(t)}</b><br>${t.more ? '' : esc(t.cat) + '<br>'}${money(t.v)} · ${plur(t.n, 'payment')}<br>${share(t.v, tot)} of this view`)}">${fits(t) ? `<b>${esc(nameOf(t))}</b>${t.h > 58 ? `<span class="num">${compact(t.v)}</span>` : ''}` : ''}</${t.more ? 'div' : 'button'}>`
     )
     .join('');
 }
@@ -785,6 +797,8 @@ function anaPatterns(rg, cur) {
       };
     }),
     hmx = Math.max(...hb.map(b => b.n), 1);
+  /* sizes nobody paid are left out at both ends */
+  const hs = hb.filter((b, i) => hb.slice(0, i + 1).some(x => x.n) && hb.slice(i).some(x => x.n));
   const small = hb.slice(0, 2),
     sn = small.reduce((a, b) => a + b.n, 0),
     sv = small.reduce((a, b) => a + b.v, 0);
@@ -813,16 +827,17 @@ function anaPatterns(rg, cur) {
   return `<div class="grid">${acard(
     's12',
     'Daily spending calendar',
+    `${yr}, darker is more. Click a day to see its payments`,
     `<span style="display:flex;gap:6px;flex-wrap:wrap">${years
       .slice(-12)
       .map(y => `<button class="pill" aria-pressed="${y === yr}" data-act="calyear" data-v="${y}">${y}</button>`)
       .join('')}</span>`,
-    '<div class="scroll"><div id="ch-cal" class="chart"></div></div>'
+    '<div class="scroll"><div id="ch-cal" class="chart"></div></div><div id="ch-cal-l" class="legend call"></div>'
   )}
-  ${acard('s6', 'Day of the month', '<span class="faint">Average spend on each date</span>', '<div id="ch-dom" class="chart"></div>')}
-  ${acard('s6', 'Day of the week', '<span class="faint">Total in this period</span>', weekday(cur))}
-  ${acard('s6', 'Size of payments', `<span class="faint">${sn} small ones make up ${pc(sv, totSp)}% of spending</span>`, `<div class="rows">${hb.map(b => `<div class="lrow" style="grid-template-columns:110px minmax(0,1fr) 48px 72px"><span class="muted">${b.label}</span><div class="prog" style="--c:var(--accent)"><i style="width:${(b.n / hmx) * 100}%"></i></div><span class="num">${b.n}</span><span class="num muted" style="text-align:right">${compact(b.v)}</span></div>`).join('')}</div>`)}
-  ${acard('s6', 'Unusual payments', '<span class="faint">Far above normal for their category</span>', `<div class="rows">${an.map(a => `<button class="lr lb" data-act="txopen" data-id="${a.t.id}"><span class="lm"><b class="ln">${esc(pretty(mkey(a.t.desc)))}</b><span class="lsub">${fd(a.t.d)} · ${a.x.toFixed(1)} times a normal ${esc(a.t.cat)} payment</span></span><span class="num">${money(-a.t.amt)}</span></button>`).join('') || '<div class="muted">Nothing unusual in this period.</div>'}</div>`)}</div>`;
+  ${acard('s6', 'Day of the month', 'Average spend on each date', '', '<div id="ch-dom" class="chart"></div>')}
+  ${acard('s6', 'Day of the week', 'Total in this period', '', weekday(cur))}
+  ${acard(an.length ? 's6' : 's12', 'Size of payments', `${sn ? `${plur(sn, 'small one')} make up ${share(sv, totSp)} of spending` : 'How many of each size, and what they add up to'}${an.length ? '' : '. No payment was far above normal for its category'}`, '', `<div class="rows">${hs.map(b => `<div class="lrow" style="grid-template-columns:110px minmax(0,1fr) 48px 72px"><span class="muted">${b.label}</span><div class="prog" style="--c:var(--accent)"><i style="width:${(b.n / hmx) * 100}%"></i></div><span class="num">${b.n}</span><span class="num muted" style="text-align:right">${compact(b.v)}</span></div>`).join('')}</div>`)}
+  ${!an.length ? '' : acard('s6', 'Unusual payments', 'Far above normal for their category', '', `<div class="rows">${an.map(a => `<button class="lr lb" data-act="txopen" data-id="${a.t.id}"><span class="lm"><b class="ln">${esc(pretty(mkey(a.t.desc)))}</b><span class="lsub">${fd(a.t.d)} · ${a.x.toFixed(1)} times a normal ${esc(a.t.cat)} payment</span></span><span class="num">${money(-a.t.amt)}</span></button>`).join('')}</div>`)}</div>`;
 }
 function calendar(el, yr) {
   const all = base().filter(t => t.d.startsWith(yr) && !NONSPEND.has(t.cat) && t.amt < 0),
@@ -851,6 +866,7 @@ function calendar(el, yr) {
   ['Mon', 'Wed', 'Fri'].forEach((d, i) => {
     s += `<text x="0" y="${oy + i * 2 * (cs + g) + cs - 2 + (cs + g) * 0}" style="font-size:10px">${d}</text>`;
   });
+  const bd = bounds();
   let lastM = -1;
   for (let n = 0; n < 366; n++) {
     const d = new Date(+yr, 0, 1 + n);
@@ -866,15 +882,19 @@ function calendar(el, yr) {
       s += `<text x="${ox + col * (cs + g)}" y="12" style="font-size:10px">${d.toLocaleDateString('en-IN', { month: 'short' })}</text>`;
     }
     const top = e ? Object.entries(e.top).sort((a, b) => b[1] - a[1])[0] : null,
-      tip = `<b>${fd(k)}</b><br>${e ? money(e.v) + ' · ' + e.n + ' payment' + (e.n > 1 ? 's' : '') + (top ? '<br>Top: ' + esc(pretty(top[0])) : '') : 'No spending'}`;
-    s += `<rect class="cell"${e ? ` data-act="dates" data-from="${k}" data-to="${k}"` : ''} x="${ox + col * (cs + g)}" y="${oy + row * (cs + g)}" width="${cs}" height="${cs}" rx="3.5" style="fill:${lvl ? `color-mix(in srgb,var(--out) ${[0, 22, 38, 58, 78, 100][lvl]}%,var(--surface-2))` : 'var(--surface-2)'};animation-delay:${col * 14}ms" data-tip="${esc(tip)}"/>`;
+      tip = `<b>${fd(k)}</b><br>${e ? money(e.v) + ' · ' + e.n + ' payment' + (e.n > 1 ? 's' : '') + (top ? '<br>Top: ' + esc(pretty(top[0])) : '') : k < bd.mn || k > bd.mx ? 'No data yet' : 'No spending'}`;
+    s += `<rect class="cell${k < bd.mn || k > bd.mx ? ' nod' : ''}"${e ? ` data-act="dates" data-from="${k}" data-to="${k}"` : ''} x="${ox + col * (cs + g)}" y="${oy + row * (cs + g)}" width="${cs}" height="${cs}" rx="3.5" style="fill:${lvl ? `color-mix(in srgb,var(--out) ${[0, 22, 38, 58, 78, 100][lvl]}%,var(--surface-2))` : 'var(--surface-2)'};animation-delay:${col * 14}ms" data-tip="${esc(tip)}"/>`;
   }
   const tot = Object.values(day).reduce((a, d) => a + d.v, 0),
     busy = Object.entries(day).sort((a, b) => b[1].v - a[1].v)[0];
-  s += '</svg>';
-  el.innerHTML =
-    s +
-    `<div class="legend" style="margin-top:8px"><span>${money(tot)} in ${yr}</span>${busy ? `<span>Busiest day ${fd(busy[0], false)}, ${money(busy[1].v)}</span>` : ''}<span style="margin-left:auto;display:flex;gap:4px;align-items:center">Less ${[0, 22, 38, 58, 78, 100].map(p => `<i style="width:12px;height:12px;border-radius:3px;margin:0;background:${p ? `color-mix(in srgb,var(--out) ${p}%,var(--surface-2))` : 'var(--surface-2)'}"></i>`).join('')} More</span></div>`;
+  el.innerHTML = s + '</svg>';
+  /* on a phone the newest days are what you came for */
+  const last = `${yr}-12-31` < bd.mx ? 366 : Math.round((new Date(bd.mx + 'T00:00:00') - jan) / 864e5),
+    sc = el.parentElement;
+  sc.scrollLeft = ox + (Math.floor((last + off) / 7) + 2) * (cs + g) - sc.clientWidth;
+  const lg = document.getElementById('ch-cal-l');
+  if (lg)
+    lg.innerHTML = `<span>${money(tot)} in ${yr}</span>${busy ? `<span>Busiest day ${fd(busy[0], false)}, ${money(busy[1].v)}</span>` : ''}<span style="margin-left:auto;display:flex;gap:4px;align-items:center">Less ${[0, 22, 38, 58, 78, 100].map(p => `<i style="width:12px;height:12px;border-radius:3px;margin:0;background:${p ? `color-mix(in srgb,var(--out) ${p}%,var(--surface-2))` : 'var(--surface-2)'}"></i>`).join('')} More</span>`;
 }
 function domChart(el, cur, rg) {
   const W = Math.max(300, el.clientWidth),
@@ -904,6 +924,14 @@ function domChart(el, cur, rg) {
 }
 
 /* ===== Years ===== */
+/** The months of a financial year. */
+const MN = [...MONS.slice(3), ...MONS.slice(0, 3)];
+/** What a financial year lacks: its end, when it is still running, or its start, when the records begin later. */
+function fyGap(f) {
+  const b = bounds();
+  if (fyComplete(f)) return '';
+  return b.mx < `${f + 1}-03-25` ? 'so far' : `from ${mon(b.mn).split(' ')[0]}`;
+}
 function anaYears() {
   const ms = MS(),
     ft = fyTotals(ms),
@@ -933,7 +961,6 @@ function anaYears() {
       p = i === 12 ? 0 : Math.round(8 + (44 * (Math.abs(v) - lov)) / (mxv - lov || 1));
     return `<div class="c cell" style="background:color-mix(in srgb,var(--${sgn}) ${p}%,var(--surface-2));animation-delay:${(r + i) * 14}ms" data-tip="${esc(metric === 'rate' ? v.toFixed(0) + '%' : money(v))}">${metric === 'rate' ? Math.round(v) + '%' : compact(v)}</div>`;
   };
-  const MN = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
   const matrix = `<div class="scroll"><div class="hm" style="grid-template-columns:78px repeat(12,minmax(54px,1fr)) 84px"><div></div>${MN.map(m => `<div class="rl" style="justify-content:center">${m}</div>`).join('')}<div class="rl" style="justify-content:center">Year</div>
   ${fys
     .map((f, r) => {
@@ -947,13 +974,14 @@ function anaYears() {
       const e = ft[f],
         prev = ft[f - 1],
         net = e.inc - e.sp - e.inv;
-      return `<tr><td class="nw2">${fyLabel(f)}${fyComplete(f) ? '' : ' <span class="tag">so far</span>'}</td><td class="r num">${compact(e.inc)}</td><td class="r num">${compact(e.sp)}</td><td class="r num">${compact(e.inv)}</td><td class="r num ${net >= 0 ? 'in' : 'out'}">${net >= 0 ? '+' : '−'}${compact(Math.abs(net))}</td><td class="r num">${e.inc > 0 ? Math.round(((e.inc - e.sp) / e.inc) * 100) + '%' : '—'}</td><td class="r">${prev && prev.sp && fyComplete(f) && fyComplete(f - 1) ? dChip(e.sp, prev.sp, true) : '—'}</td></tr>`;
+      return `<tr><td class="nw2">${fyLabel(f)}${fyComplete(f) ? '' : ` <span class="tg">${fyGap(f)}</span>`}</td><td class="r num">${compact(e.inc)}</td><td class="r num">${compact(e.sp)}</td><td class="r num">${compact(e.inv)}</td><td class="r num ${net >= 0 ? 'in' : 'out'}">${net >= 0 ? '+' : '−'}${compact(Math.abs(net))}</td><td class="r num">${e.inc > 0 ? Math.round(((e.inc - e.sp) / e.inc) * 100) + '%' : '—'}</td><td class="r">${prev && prev.sp && fyComplete(f) && fyComplete(f - 1) ? dChip(e.sp, prev.sp, true) : '—'}</td></tr>`;
     })
     .join('');
   chart('ch-yoy', el => yoyChart(el, ft, fys));
   return `<div class="grid">${acard(
     's12',
     'Year by month',
+    'Financial years, April to March',
     seg(
       'hmetric',
       [
@@ -966,8 +994,8 @@ function anaYears() {
     ),
     matrix
   )}
-  ${acard('s12', 'Year over year spending', '<span class="faint">Financial years, April to March. Click a year to hide it</span>', '<div id="ch-yoy" class="chart"></div><div id="ch-yoy-l" class="legend" style="margin-top:10px"></div>')}
-  ${acard('s12', 'Year summary', '', `<div class="scroll"><table class="tbl" style="min-width:520px"><thead><tr><th>Year</th><th class="r">Income</th><th class="r">Spent</th><th class="r">Invested</th><th class="r">Left over</th><th class="r">Savings rate</th><th class="r">Spending vs year before</th></tr></thead><tbody>${rows}</tbody></table></div>`)}</div>`;
+  ${acard('s12', 'Year over year spending', `Click a year to hide it${monthEnd(bounds().mx.slice(0, 7)) > bounds().mx ? `. ${mFull(bounds().mx.slice(0, 7))} is not finished yet` : ''}`, '', '<div id="ch-yoy" class="chart"></div><div id="ch-yoy-l" class="legend" style="margin-top:10px"></div>')}
+  ${acard('s12', 'Year summary', 'Left over is income less spending and investments', '', `<div class="scroll"><table class="tbl" style="min-width:520px"><thead><tr><th>Year</th><th class="r">Income</th><th class="r">Spent</th><th class="r">Invested</th><th class="r">Left over</th><th class="r">Savings rate</th><th class="r">Spending vs year before</th></tr></thead><tbody>${rows}</tbody></table></div>`)}</div>`;
 }
 function yoyChart(el, ft, fys) {
   const W = Math.max(320, el.clientWidth),
@@ -986,8 +1014,7 @@ function yoyChart(el, ft, fys) {
   const ax = axis(0, mxv),
     ymax = ax.max,
     x = i => m.l + (i * (W - m.l - m.r)) / 11,
-    y = v => m.t + (H - m.t - m.b) * (1 - v / ymax),
-    MN = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+    y = v => m.t + (H - m.t - m.b) * (1 - v / ymax);
   let s = `<svg class="reveal" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
   s += gridY(ax.ticks, y, m.l, W - m.r);
   MN.forEach((n, i) => {
@@ -1037,5 +1064,5 @@ function weekday(a) {
   for (const x of a) if (!NONSPEND.has(x.cat)) t[(dt(x.d).getDay() + 6) % 7] -= x.amt;
   const mx = Math.max(...t, 1);
   const L = 'MTWTFSS';
-  return `<div class="wk">${t.map((v, i) => `<div class="${v === mx ? 'mx' : ''}" data-tip="${esc(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i] + '<br>' + money(v))}"><i style="height:${Math.max(3, (v / mx) * 130)}px"></i>${L[i]}</div>`).join('')}</div>`;
+  return `<div class="wk">${t.map((v, i) => `<div class="${v === mx ? 'mx' : ''}" data-tip="${esc(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i] + '<br>' + money(v))}"><span><i style="height:${Math.max(2, (v / mx) * 100)}%"></i></span>${L[i]}</div>`).join('')}</div>`;
 }

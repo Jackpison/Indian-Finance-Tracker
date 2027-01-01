@@ -18,6 +18,18 @@ const VK = {
   IFSC: 1,
   Other: 0
 };
+/** The icon of each kind; the rest get the key. */
+const VIC = {
+  'Credit card': 'cards',
+  'Debit card': 'cards',
+  'Bank account': 'bal',
+  'Demat account': 'hStocks',
+  'PRAN (NPS)': 'hNPS',
+  'PPF account': 'hPPF',
+  'Sukanya account': 'hGirl',
+  'Insurance policy': 'shield',
+  'Mutual fund folio': 'hFunds'
+};
 function maskVal(v, kind) {
   if (VK[kind]) return v;
   const ch = [...String(v)],
@@ -47,7 +59,7 @@ function vaultView() {
 }
 function vItem(v) {
   const on = REV[v.id] > Date.now();
-  return `<div class="vi" id="v-${v.id}"><div class="vil"><div><b>${esc(v.label)}</b> <span class="tg">${esc(v.kind)}</span></div><div class="vnum ${on ? 'rev' : ''}">${esc(on || VK[v.kind] ? v.value : maskVal(v.value, v.kind))}</div>${v.note ? `<div class="faint">${esc(v.note)}</div>` : ''}</div>
+  return `<div class="vi" id="v-${v.id}">${itile(ICON[VIC[v.kind] || 'vault'], memOf(v.m).color)}<div class="vil"><div><b>${esc(v.label)}</b> <span class="tg">${esc(v.kind)}</span></div><div class="vnum ${on ? 'rev' : ''}">${esc(on || VK[v.kind] ? v.value : maskVal(v.value, v.kind))}</div>${v.note ? `<div class="faint">${esc(v.note)}</div>` : ''}</div>
   <div class="via">${VK[v.kind] ? '' : `<button class="btn sm" data-act="vrev" data-id="${v.id}">${on ? 'Hide' : 'Reveal'}</button>`}<button class="btn sm" data-act="vcopy" data-id="${v.id}">Copy</button><button class="btn sm" data-act="vedit" data-id="${v.id}">Edit</button></div></div>`;
 }
 function vForm(v) {

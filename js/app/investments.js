@@ -69,7 +69,7 @@ function inv() {
        up
          .map(h => {
            const n = daysBetween(t0, h.maturity);
-           return `<button class="lr lb" data-act="edithold" data-id="${h.id}">${holdTile(h.type)}<span class="lm"><b class="ln">${esc(h.name)}</b><span class="lsub">${ownTag(h.m)} ${fd(h.maturity)} · ${n < 90 ? `in ${n} days` : n < 730 ? `in ${Math.round(n / 30)} months` : `in ${(n / 365).toFixed(1).replace('.0', '')} years`}</span></span><span class="num">${money(h.value)}</span></button>`;
+           return `<button class="lr lb" data-act="edithold" data-id="${h.id}">${holdTile(h.type)}<span class="lm"><b class="ln">${esc(h.name)}</b><span class="lsub">${ownTag(h.m)} <span class="nw2">${fd(h.maturity)},</span> <span class="nw2">${n < 90 ? `in ${n} days` : n < 730 ? `in ${Math.round(n / 30)} months` : `in ${(n / 365).toFixed(1).replace('.0', '')} years`}</span></span></span><span class="num">${money(h.value)}</span></button>`;
          })
          .join('') || '<p class="muted">Nothing with a maturity date.</p>'
      }</div></section>

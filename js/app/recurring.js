@@ -28,17 +28,17 @@ function rec() {
   )}
    ${nextStrip()}
    <section class="card s12"><div class="ch"><div><h2 class="h">Bills, EMIs, SIPs and subscriptions</h2><div class="cs">An arrow marks a last payment that differs from the usual amount. “Late” means the expected date passed before your data ends.</div></div></div>${list(o)}</section>
-   ${i.length ? `<section class="card s12"><div class="ch"><div><h2 class="h">Regular income</h2></div></div>${list(i)}</section>` : ''}</div>`;
+   ${i.length ? `<section class="card s12"><div class="ch"><div><h2 class="h">Regular income</h2><div class="cs">Salaries, interest and others who pay you at a steady pace</div></div></div>${list(i)}</section>` : ''}</div>`;
 }
 /** The next 30 days: what is expected, day by day. */
 function nextStrip() {
   const b = bounds(),
     l = upcoming();
   if (!l.length) return '';
-  const N = 31,
+  const N = 30,
     by = {};
   for (const x of l) (by[x.next] || (by[x.next] = [])).push(x);
-  const days = Array.from({ length: N }, (_, i) => addDays(b.mx, i));
+  const days = Array.from({ length: N }, (_, i) => addDays(b.mx, i + 1));
   return `<section class="card s12"><div class="ch"><div><h2 class="h">The next 30 days</h2><div class="cs">${plur(l.length, 'payment')}, about ${money(l.reduce((a, x) => a + x.amt, 0))}. Counted from ${fd(b.mx)}, where your data ends.</div></div></div><div class="n30" aria-hidden="true">${days
     .map(d => {
       const p = by[d] || [];

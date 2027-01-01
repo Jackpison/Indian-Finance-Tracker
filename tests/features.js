@@ -466,7 +466,7 @@ const { launch, URL, ROOT, ok, done, csv, loadDemo, sec, pickAcct } = require('.
   await p.waitForSelector('.reviewq');
   const ovt = await p.textContent('#main');
   ok(
-    /TEST Savings ••1111: no transactions in Sep 2026/.test(ovt),
+    /TEST Savings ••1111: no transactions in Sept? 2026/.test(ovt),
     'a month with no transactions between two others is flagged as a missing statement'
   );
   ok(/1 deposit maturing within 30 days/.test(ovt), 'a deposit maturing within 30 days is flagged');

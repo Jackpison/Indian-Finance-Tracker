@@ -99,7 +99,7 @@ const SETS = [
       sy.on && sy.err
         ? ['warn', 'Check sync']
         : !bk.last
-          ? ['warn', 'Never']
+          ? ['warn', 'None']
           : [bkDue() ? 'warn' : 'ok', bkDays() === 0 ? 'Today' : bkDays() + ' d ago']
   ],
   [
@@ -396,7 +396,7 @@ const SECF = {
           { k: 'forgot passcode new browser' }
         ) +
         row(
-          'cal',
+          'clock',
           '#6B7A90',
           'Auto-lock',
           'Lock after being idle',

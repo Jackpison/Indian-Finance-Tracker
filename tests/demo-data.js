@@ -16,6 +16,8 @@ let n = 0;
 const id = () => 'd' + (++n).toString(36);
 
 function build(end = '2026-11-22', months = 12) {
+  seed = 11; // the same family every time, also when it is built more than once
+  n = 0;
   const members = [
     { id: 'm1', name: 'Aarav', color: '#3B5BFF' },
     { id: 'm2', name: 'Meera', color: '#E0568F' },

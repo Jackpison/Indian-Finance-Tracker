@@ -290,15 +290,27 @@ function overview() {
       })
       .filter(x => x.f.nSp || x.f.nInc),
     mx = Math.max(1, ...mems.map(x => x.f.sp));
-  const big = cur
-      .filter(t => t.amt < 0 && !NONSPEND.has(t.cat))
-      .sort((a, b) => a.amt - b.amt)
-      .slice(0, 8),
+  /* the same rent three times is one line, so other large payments are seen too */
+  const same = new Map();
+  for (const t of cur)
+    if (t.amt < 0 && !NONSPEND.has(t.cat)) {
+      const k = mkey(t.desc) + t.amt,
+        e = same.get(k);
+      if (!e) same.set(k, { t, n: 1 });
+      else {
+        e.n++;
+        if (t.d > e.t.d) e.t = t;
+      }
+    }
+  const both = mems.length > 1 && S.member === 'all',
+    big = [...same.values()]
+      .sort((a, b) => a.t.amt - b.t.amt)
+      .slice(0, both ? Math.min(8, mems.length + 5) : 6) /* as long as the card beside it */,
     up = upcoming().slice(0, 6),
     sprs = E.sprees(all, rg.from, rg.end).slice(0, 3);
   const mpay = () =>
     merchants(cur)
-      .slice(0, mems.length > 1 && S.member === 'all' ? 4 : 6)
+      .slice(0, both ? 4 : 6)
       .map(
         m =>
           `<button class="lr lb" data-act="payee" data-v="${esc(m.k)}">${catTile(m.cat)}<span class="lm"><b class="ln">${esc(pretty(m.k))}</b><span class="lsub">${plur(m.n, 'payment')} · ${esc(m.cat)}</span></span><span class="num">${money(m.sum)}</span></button>`
@@ -332,8 +344,8 @@ function overview() {
        })
        .join('') || '<p class="muted">No spending in this period.</p>'
    }</div></section></div>
-   ${mems.length > 1 && S.member === 'all' ? `<section class="card s6"><div class="ch"><div><h2 class="h">By person</h2><div class="cs">Who spent what</div></div><button class="btn sm link" data-act="anaopen" data-v="people">More</button></div><div class="rows">${mems.map(({ m, f, cat }) => `<button class="crow" data-act="member" data-v="${m.id}"><span class="dot" style="--c:${m.color}"></span><span class="nm">${esc(m.name)}</span><span class="num">${money(f.sp)}</span><span class="cbar" style="--c:${m.color}"><i style="width:${(f.sp / mx) * 100}%"></i></span><small>${cat ? `most on ${esc(cat[0])}` : ''}${f.inc > 0 ? ` · earned ${compact(f.inc)}` : ''}</small></button>`).join('')}</div><h2 class="h h3b">Who you paid most</h2><div class="rows">${mpay()}</div></section>` : `<section class="card s6"><div class="ch"><div><h2 class="h">Who you paid most</h2><div class="cs">All payments to the same payee together</div></div></div><div class="rows">${mpay()}</div></section>`}
-   <section class="card s6"><div class="ch"><div><h2 class="h">Largest payments</h2><div class="cs">In this period</div></div></div><div class="rows">${big.map(t => `<button class="lr lb" data-act="txopen" data-id="${t.id}">${catTile(t.cat)}<span class="lm"><b class="ln">${esc(pretty(mkey(t.desc)))}</b><span class="lsub">${fd(t.d, false)} · ${esc(t.cat)} · ${esc(memOf(t.m).name)}</span></span><span class="num">${money(-t.amt)}</span></button>`).join('') || '<p class="muted">Nothing yet.</p>'}</div></section>
+   ${both ? `<section class="card s6"><div class="ch"><div><h2 class="h">By person</h2><div class="cs">Who spent what</div></div><button class="btn sm link" data-act="anaopen" data-v="people">More</button></div><div class="rows">${mems.map(({ m, f, cat }) => `<button class="crow" data-act="member" data-v="${m.id}"><span class="dot" style="--c:${m.color}"></span><span class="nm">${esc(m.name)}</span><span class="num">${money(f.sp)}</span><span class="cbar" style="--c:${m.color}"><i style="width:${(f.sp / mx) * 100}%"></i></span><small>${cat ? `most on ${esc(cat[0])}` : ''}${f.inc > 0 ? ` · earned ${compact(f.inc)}` : ''}</small></button>`).join('')}</div><h2 class="h h3b">Who you paid most</h2><div class="rows">${mpay()}</div></section>` : `<section class="card s6"><div class="ch"><div><h2 class="h">Who you paid most</h2><div class="cs">All payments to the same payee together</div></div></div><div class="rows">${mpay()}</div></section>`}
+   <section class="card s6"><div class="ch"><div><h2 class="h">Largest payments</h2><div class="cs">In this period. Equal payments to one payee share a line</div></div></div><div class="rows">${big.map(({ t, n }) => `<button class="lr lb" ${n > 1 ? `data-act="payee" data-v="${esc(mkey(t.desc))}"` : `data-act="txopen" data-id="${t.id}"`}>${catTile(t.cat)}<span class="lm"><b class="ln">${esc(pretty(mkey(t.desc)))}</b><span class="lsub">${n > 1 ? `${n} times, last on ` : ''}${fd(t.d, false)} · ${esc(t.cat)} · ${esc(memOf(t.m).name)}</span></span><span class="num">${money(-t.amt)}</span></button>`).join('') || '<p class="muted">Nothing yet.</p>'}</div></section>
   </div>`
   );
 }
@@ -358,7 +370,7 @@ function nwCard() {
            })
            .join('')}</div>`
        : ''
-   }${v.length > 1 ? `<div class="nws">${spark(v, 'var(--in)', 300, 54)}<small>Bank balance since ${mFull(ser[0].k)}: ${sgn(v[v.length - 1] - v[0], compact)}</small></div>` : ''}${nw.unknown ? `<p class="faint">${plur(nw.unknown, 'account')} without a balance ${nw.unknown === 1 ? 'is' : 'are'} left out.</p>` : ''}</section>`;
+   }${v.length > 1 ? `<div class="nws">${spark(v, 'var(--in)', 300, 54)}<small>Bank balance since ${mFull(ser[0].k)}: <span class="nw2">${sgn(v[v.length - 1] - v[0], compact)}</span></small></div>` : ''}${nw.unknown ? `<p class="faint">${plur(nw.unknown, 'account')} without a balance ${nw.unknown === 1 ? 'is' : 'are'} left out.</p>` : ''}</section>`;
 }
 /** Bank balance at each month end, from the statements. Starts where every account that has a balance is known. */
 function nwSeries(n) {
