@@ -21,11 +21,11 @@ eq(E.autoCat('UPI-LANDLORD RENT DEPOSIT BACK', 50000), E.RECV, 'money in about r
 eq(E.autoCat('INT PD CHARGE', -50), 'Fees', 'a debit is never income');
 eq(E.autoCat('SWIGGY INSTAMART', -300), 'Groceries', 'Instamart is groceries, not dining');
 eq(E.categorize('UPI-RAHULX TEST', 500, { RAHULX: 'Housing' }), E.RECV, 'a rule made for payments out does not apply to money in');
-eq(E.categorize('UPI-RAHULX TEST', 500, { 'RAHULX+': 'Income' }), 'Income', 'a rule made for money in does');
+eq(E.categorize('UPI-RAHULX TEST', 500, { 'RAHULX TEST+': 'Income' }), 'Income', 'a rule made for money in does');
 {
   const m = [1, 2, 3, 4].map(i => ({ d: `2026-0${i}-03`, desc: 'NEFT-GLOBEX LLP', amt: 40000 + i, acct: 'a', cat: E.RECV }));
   eq(E.regularPayers(m, {}).length, 4, 'someone who pays every month becomes income');
-  eq(E.regularPayers(m, { 'GLOBEX+': E.RECV }).length, 0, 'unless you said otherwise');
+  eq(E.regularPayers(m, { 'GLOBEX LLP+': E.RECV }).length, 0, 'unless you said otherwise');
   eq(E.regularPayers(m.slice(0, 2), {}).length, 0, 'two months is not enough');
 }
 
@@ -480,6 +480,25 @@ console.log('The tax year');
 console.log('Names of payees');
 eq(E.mkey('IMPS/609512345678/XX1234/AXB'), 'AXB', 'the X of a masked account number is not a name');
 eq(E.mkey('UPI-SWIGGY-XXQZFI'), 'SWIGGY', 'and does not hide the real one');
+for (const [d, k] of [
+  ['UPI-THIRD WAVE CAFE-thirdwave@ybl', 'THIRD WAVE'],
+  ['UPI/SWIGGY/paytm-swiggy@paytm', 'SWIGGY'],
+  ['POS 4000XXXXXXXX1234 SWIGGY BANGALORE', 'SWIGGY'],
+  ['AMAZON PAY INDIA', 'AMAZON'],
+  ['BLUE TOKAI COFFEE MUMBAI', 'BLUE TOKAI'],
+  ['UPI-RAVI KUMAR-9000@ybl-RENT', 'RAVI KUMAR'],
+  ['NEFT CR-ICIC0000011-ACME TECHNOLOGIES-SALARY', 'ACME TECHNOLOGIES'],
+  ['WDL TFR UPI/DR/1234/GREENVIEW RESIDENCY', 'GREENVIEW RESIDENCY']
+])
+  eq(E.mkey(d), k, 'name of ' + d);
+{
+  const r = { THIRD: 'Dining' };
+  E.moveRules(r, [{ desc: 'THIRD WAVE CAFE' }, { desc: 'THIRD EYE OPTICS' }]);
+  eq(r, { 'THIRD WAVE': 'Dining', 'THIRD EYE': 'Dining' }, 'a choice under a cut name goes to every payee it covered');
+  const kept = { SHARMA: 'Housing' };
+  E.moveRules(kept, [{ desc: 'SHARMA' }, { desc: 'SHARMA SWEETS' }]);
+  eq(kept, { SHARMA: 'Housing', 'SHARMA SWEETS': 'Housing' }, 'and stays where the short name is still in use');
+}
 {
   const r = { 'XX AXB': 'Housing', SWIGGY: 'Dining' };
   E.moveRules(r, [{ desc: 'IMPS XX1234 AXB' }, { desc: 'UPI-SWIGGY' }]);
@@ -516,8 +535,12 @@ console.log('Money inside the family');
     rules: {}
   };
   const f = E.health(st, '2026-11-20', 'all').find(x => x.k === 'family');
-  eq([f.n, f.v, f.keys], [2, 9, ['TESTA', 'TESTA+']], 'payments in a family name that nothing explains are pointed out, others are not');
-  st.rules = { TESTA: 'Transfers', 'TESTA+': 'Transfers' };
+  eq(
+    [f.n, f.v, f.keys],
+    [2, 9, ['TESTA ROY', 'TESTA ROY+']],
+    'payments in a family name that nothing explains are pointed out, others are not'
+  );
+  st.rules = { 'TESTA ROY': 'Transfers', 'TESTA ROY+': 'Transfers' };
   eq(
     E.health(st, '2026-11-20', 'all').some(x => x.k === 'family'),
     false,

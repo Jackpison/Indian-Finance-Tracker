@@ -73,8 +73,9 @@ loaded before it (functions may use all of them). `scripts/lint.js` checks the f
 - **One broken page does not take the app down:** `guarded()` draws a message with the menu still working.
 - `repairData()` runs on every load: canonical bank names, merges duplicate accounts and holdings (same bank + last 4 +
   owner + type), drops old statement-derived FDs superseded by a newer statement.
-- **Payee names** are `mkey(desc)`, and rules are stored under them. When `mkey` changes, `moveRules()` must carry the old names
-  over, or people lose their choices.
+- **Payee names** are `mkey(desc)`: the first two words of the first part of the narration that holds a name, one word for a
+  known brand or when the second is a city, month or purpose. Rules are stored under them. When `mkey` changes, `moveRules()`
+  must carry the old names over, or people lose their choices, and it runs once, behind a new `DATA_V`.
 - UI pattern: actions in object `A` (`data-act`), change handlers in `C` (`data-change`), `render()` rebuilds `#main`.
 - Amounts are stored to the paisa. Transactions and account rows show `.00`; Overview keeps whole rupees.
 - `memo(fn)` caches per data revision (`S._rv`); anything that changes data must go through `save()`.

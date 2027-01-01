@@ -149,15 +149,28 @@ const saved = p => p.waitForFunction(() => S._rv === savedRv);
   console.log('Older data');
   await p.evaluate(async () => {
     S.tx.push({ id: 'old1', d: '2026-09-09', desc: 'UPI/NOBODY KNOWN/1', amt: 700, acct: 'a1', m: 'm1', src: 'u', cat: 'Income' });
+    // a choice saved under the one-word name of before
+    S.tx.push({ id: 'old2', d: '2026-09-10', desc: 'UPI/CHOSEN PAYER/1', amt: 900, acct: 'a1', m: 'm1', src: 'u', cat: 'Income' });
+    S.rules.CHOSEN = 'Income';
     const j = { ...JSON.parse(snapshot()), v: 1 };
     await kvSet('state', { enc: true, ...(await encStr(lockKey, JSON.stringify(j))), ts: Date.now() + 5, n: j.tx.length });
   });
   await p.reload();
   await gate(p, 'another good passcode');
   await p.waitForTimeout(500);
-  const mig = await p.evaluate(async () => [S.v, S.tx.find(t => t.id === 'old1').cat, (await kvGet('state.before')).v]);
+  const mig = await p.evaluate(async () => [
+    S.v,
+    S.tx.find(t => t.id === 'old1').cat,
+    (await kvGet('state.before')).v,
+    S.rules,
+    S.tx.find(t => t.id === 'old2').cat
+  ]);
   ok(
-    mig[0] === 2 && mig[1] !== 'Income' && mig[2] === 1,
+    mig[3]['CHOSEN PAYER'] === 'Income' && !mig[3].CHOSEN && mig[4] === 'Income',
+    'a choice saved under a cut payee name moves to the full one'
+  );
+  ok(
+    mig[0] === 3 && mig[1] !== 'Income' && mig[2] === 1,
     'data from an older version is brought up to date, and a copy from before is kept'
   );
 

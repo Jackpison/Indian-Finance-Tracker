@@ -19,6 +19,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - A steady amount was drawn at the bottom of its small chart, as if it were nothing.
 - Days after your last statement look different from days without spending.
 - Negative amounts use the same minus sign everywhere, and September is written the same way everywhere.
+- Payee names were cut to one word when the first had five letters or more ("Third" for Third Wave Cafe), so different payees could share one sorting choice. Your saved choices move to the new names. Update every device: an older copy of the app will not open data saved by this one.
 - While checking a long import, rows no longer show under the buttons at the bottom.
 - Bars, amounts and buttons line up on Cards, Accounts and Sort payments.
 

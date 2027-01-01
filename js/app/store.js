@@ -184,7 +184,7 @@ let bk = { last: 0, every: 30, snooze: 0, since: 0 },
    DATA_V goes up when a change would make an older version of the app misread the data. Add the step to MIGRATE at the same time.
    Data from a newer version is never opened, so an old copy of the app cannot damage it. Keys this version does not know are kept as they are. */
 const DATA_KEYS = ['tx', 'hold', 'uploads', 'vault', 'members', 'accts', 'rules', 'cur', 'order', 'rates', 'hist', 'pf', 'v'],
-  DATA_V = 2,
+  DATA_V = 3,
   MIGRATE = { 2: migrate2 };
 function snapshot() {
   const o = { ...S._other };
@@ -255,7 +255,8 @@ function applyState(j) {
   if (S.pf.start && !S._pfd && S.view === 'overview') S.view = S.pf.start;
   S._pfd = 1;
   repairData();
-  E.moveRules(S.rules, S.tx);
+  /* version 3: payees have fuller names. Saved choices move first, so that the older steps find them. */
+  if (S.v < 3) E.moveRules(S.rules, S.tx);
   for (let v = S.v + 1; v <= DATA_V; v++) if (MIGRATE[v]) MIGRATE[v]();
   S.v = DATA_V;
   regular();

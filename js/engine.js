@@ -122,18 +122,50 @@
       ' '
     )
   );
+  /* Words that are a payee on their own, whatever follows them. */
+  const BRAND = new Set(
+    'AMAZON SWIGGY ZOMATO FLIPKART MYNTRA NYKAA MEESHO BIGBASKET BLINKIT ZEPTO DMART UBER RAPIDO FASTAG NETFLIX SPOTIFY HOTSTAR AIRTEL PAYTM PHONEPE GROWW ZERODHA STARBUCKS HPCL BPCL IOCL BESCOM IRCTC BOOKMYSHOW'.split(
+      ' '
+    )
+  );
+  /* Words that end a name: what the payment was for, the month, the city. Only after the first word. */
+  const TAIL = new Set(
+    'ORDER ORDERS BILL SALARY RENT PAY EMI SIP RECHARGE RETAIL COM WWW IN JAN FEB MAR APR MAY JUN JUL AUG SEP SEPT OCT NOV DEC JANUARY FEBRUARY MARCH APRIL JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER MUMBAI DELHI BANGALORE BENGALURU CHENNAI KOLKATA HYDERABAD PUNE AHMEDABAD GURGAON GURUGRAM NOIDA JAIPUR LUCKNOW KOCHI INDORE CHANDIGARH THANE'.split(
+      ' '
+    )
+  );
+  /* codes that banks put in front of the name */
+  const CODE = new Set('WDL DEP TFR ONL INF INFT MMT CMS FT ATM UPIOUT UPIIN'.split(' '));
   const MK = new Map();
   /** Who was paid, in one or two words, so the same shop groups together whatever the reference numbers say. */
   function mkey(d) {
     let k = MK.get(d);
     if (k !== undefined) return k;
-    k = nameKey(d, true);
+    k = nameKey(d);
     if (MK.size > 300000) MK.clear();
     MK.set(d, k);
     return k;
   }
-  /* masked: leave out the X's of a masked account number (XXXX1234 AXB), which are not a name. Up to 0.11.0 they were kept. */
-  function nameKey(d, masked) {
+  /* The name is in the first part of a narration that has one: UPI-THIRD WAVE CAFE-tw@ybl. The X's of a masked account
+     number are not a name, and neither is a bank branch code. */
+  function nameKey(d) {
+    const parts = String(d)
+      .toUpperCase()
+      .replace(/\b[A-Z]{4}0[A-Z0-9]{6}\b/g, ' ')
+      .split(/[-/|@:*_,;]+/);
+    for (const p of parts) {
+      const w = p
+          .replace(/[^A-Z& ]+/g, ' ')
+          .split(/\s+/)
+          .map(x => x.replace(/^X{2,}/, ''))
+          .filter(x => x.length > 1 && !STOP.has(x) && !CODE.has(x)),
+        u = w.filter((x, i) => x !== w[i - 1]);
+      if (u.length) return BRAND.has(u[0]) || TAIL.has(u[1]) ? u[0] : u.slice(0, 2).join(' ');
+    }
+    return String(d).toUpperCase().slice(0, 12);
+  }
+  /* The names used up to 0.11.1: the first word alone when it had five letters or more. Up to 0.11.0 masked X's were kept. */
+  function oldKey(d, masked) {
     const w = String(d)
         .toUpperCase()
         .replace(/[^A-Z& ]+/g, ' ')
@@ -143,20 +175,23 @@
       u = w.filter((x, i) => x !== w[i - 1]);
     return (u[0] && u[0].length >= 5 ? u[0] : u.slice(0, 2).join(' ')) || String(d).toUpperCase().slice(0, 12);
   }
-  /** Moves the choices made under the old payee names to the new ones. Returns how many moved. */
+  /** Moves the choices made under the old payee names to the new ones. Returns how many old names went. Run once. */
   function moveRules(rules, txs) {
-    const gone = new Set();
+    const was = { ...rules },
+      gone = new Set(),
+      live = new Set();
     for (const t of txs) {
-      if (!/XX/i.test(t.desc)) continue;
-      const a = nameKey(t.desc, false),
-        b = mkey(t.desc);
-      if (a === b) continue;
-      for (const s of ['', '+'])
-        if (rules[a + s]) {
-          rules[b + s] = rules[b + s] || rules[a + s];
-          gone.add(a + s);
-        }
+      const b = mkey(t.desc);
+      live.add(b);
+      for (const a of [oldKey(t.desc, true), oldKey(t.desc, false)])
+        for (const s of ['', '+'])
+          if (a !== b && was[a + s]) {
+            rules[b + s] = rules[b + s] || was[a + s];
+            gone.add(a + s);
+          }
     }
+    /* a name that some payee still has keeps its choice */
+    for (const k of gone) if (live.has(k.replace(/\+$/, ''))) gone.delete(k);
     for (const k of gone) delete rules[k];
     return gone.size;
   }

@@ -177,7 +177,7 @@ const { launch, URL, ok, done, csv, loadDemo, sec, pickAcct } = require('./lib')
   await p.click('[data-act=famgo]');
   await W(300);
   ok(
-    !(await p.$('[data-act=famdlg]')) && (await p.evaluate(() => S.rules.MEERA)) === 'Transfers',
+    !(await p.$('[data-act=famdlg]')) && (await p.evaluate(() => S.rules['MEERA TEST'])) === 'Transfers',
     'payments to a family member become transfers'
   );
   await p.click('#toast [data-act=undo]');
